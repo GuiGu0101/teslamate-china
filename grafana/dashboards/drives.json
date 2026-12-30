@@ -40,7 +40,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -99,7 +99,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Total Energy consumed (net):"
+                "value": "总能耗(净):"
               }
             ]
           }
@@ -198,7 +198,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Total Duration:"
+                "value": "总时长:"
               }
             ]
           }
@@ -300,7 +300,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Total Distance logged:"
+                "value": "记录总里程:"
               }
             ]
           },
@@ -316,7 +316,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Total Distance logged:"
+                "value": "记录总里程:"
               }
             ]
           }
@@ -420,7 +420,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net):"
+                "value": "Ø 能耗(净):"
               }
             ]
           },
@@ -436,7 +436,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net):"
+                "value": "Ø 能耗(净):"
               }
             ]
           }
@@ -579,7 +579,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Date"
+                "value": "日期"
               },
               {
                 "id": "unit",
@@ -590,7 +590,7 @@
                 "value": [
                   {
                     "targetBlank": false,
-                    "title": "View drive details",
+                    "title": "查看行程详情",
                     "url": "/d/zm7wN6Zgz/drive-details?from=${__data.fields.start_date_ts.numeric}&to=${__data.fields.end_date_ts.numeric}&var-car_id=${__data.fields.car_id.numeric}&var-drive_id=${__data.fields.drive_id.numeric}"
                   }
                 ]
@@ -609,7 +609,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               },
               {
                 "id": "unit",
@@ -629,7 +629,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               },
               {
                 "id": "unit",
@@ -649,7 +649,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "unit",
@@ -673,7 +673,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Energy consumed (net)"
+                "value": "能耗(净)"
               },
               {
                 "id": "unit",
@@ -723,14 +723,14 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Start"
+                "value": "起点"
               },
               {
                 "id": "links",
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Create or edit geo-fence",
+                    "title": "创建或编辑地理围栏",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.start_path}"
                   }
                 ]
@@ -749,14 +749,14 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Destination"
+                "value": "终点"
               },
               {
                 "id": "links",
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Create or edit geo-fence",
+                    "title": "创建或编辑地理围栏",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.end_path}"
                   }
                 ]
@@ -775,7 +775,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Temp"
+                "value": "温度"
               },
               {
                 "id": "unit",
@@ -825,7 +825,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Duration"
+                "value": "时长"
               },
               {
                 "id": "unit",
@@ -849,7 +849,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Efficiency"
+                "value": "效率"
               },
               {
                 "id": "unit",
@@ -925,7 +925,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Speed"
+                "value": "Ø 速度"
               },
               {
                 "id": "unit",
@@ -949,7 +949,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "unit",
@@ -973,7 +973,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Temp"
+                "value": "温度"
               },
               {
                 "id": "unit",
@@ -1023,7 +1023,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Speed"
+                "value": "Ø 速度"
               },
               {
                 "id": "unit",
@@ -1047,7 +1047,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "max Speed"
+                "value": "最高速度"
               },
               {
                 "id": "unit",
@@ -1071,7 +1071,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "max Speed"
+                "value": "最高速度"
               },
               {
                 "id": "unit",
@@ -1140,6 +1140,10 @@
               {
                 "id": "custom.minWidth",
                 "value": 75
+              },
+              {
+                "id": "displayName",
+                "value": "% 开始"
               }
             ]
           },
@@ -1160,6 +1164,10 @@
               {
                 "id": "custom.minWidth",
                 "value": 65
+              },
+              {
+                "id": "displayName",
+                "value": "% 结束"
               }
             ]
           },
@@ -1229,7 +1237,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "max Power"
+                "value": "最大功率"
               },
               {
                 "id": "unit",
@@ -1288,7 +1296,7 @@
           }
         }
       ],
-      "title": "Drive",
+      "title": "行程",
       "type": "table"
     },
     {
@@ -1301,7 +1309,7 @@
       },
       "id": 10,
       "panels": [],
-      "title": "General information (All drives)",
+      "title": "总体信息(所有行程)",
       "type": "row"
     },
     {
@@ -1403,7 +1411,7 @@
           }
         }
       ],
-      "title": "Incomplete Drives 🛣️",
+      "title": "未完成行程 🛣️",
       "type": "table"
     }
   ],
@@ -1457,7 +1465,7 @@
           "text": "",
           "value": ""
         },
-        "description": "Type a text contained in Start or Destination Location",
+        "description": "输入起点或终点中包含的文字",
         "label": "Location",
         "name": "location",
         "options": [
@@ -1577,10 +1585,10 @@
       {
         "allowCustomValue": false,
         "current": {
-          "text": "slope-adjusted",
+          "text": "坡度校正",
           "value": "slope-adjusted"
         },
-        "description": "Select how Efficiency ratings should be calculated.\n\n\"by distance\" is doing a simple comparison based on distance driven and range lost while driving.\n\n\"slope-adjusted\" takes ascent / descent of the drive into account and adjusts the energy consumed accordingly. regen breaking efficiency is set to 85% and the vehicle is assumed to have a weight of 2100 kg.",
+        "description": "选择效率评级的计算方式。\n\n\"按距离\" 基于行驶距离和行驶中损失的续航进行简单比较。\n\n\"坡度校正\" 会考虑行程的爬升 / 下降并相应调整能耗。动能回收效率设为 85%,车辆重量按 2100 kg 计算。",
         "label": "Efficiency",
         "name": "efficiency",
         "options": [],
@@ -1596,7 +1604,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Drives",
+  "title": "行程",
   "weekStart": "",
   "version": 1,
   "uid": "Y8upc6ZRk"

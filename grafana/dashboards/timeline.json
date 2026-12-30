@@ -40,7 +40,7 @@
         "tesla"
       ],
       "targetBlank": false,
-      "title": "Dashboards",
+      "title": "仪表盘",
       "tooltip": "",
       "type": "dashboards",
       "url": ""
@@ -229,7 +229,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Energy Diff"
+                "value": "能量差值"
               }
             ]
           },
@@ -264,7 +264,7 @@
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Create or edit geo-fence",
+                    "title": "创建或编辑地理围栏",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.start_path:raw}"
                   }
                 ]
@@ -294,7 +294,7 @@
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Create or edit geo-fence",
+                    "title": "创建或编辑地理围栏",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.end_path:raw}"
                   }
                 ]
@@ -500,7 +500,7 @@
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Slot details",
+                    "title": "时段详情",
                     "url": "${__data.fields.slotlink:raw}"
                   }
                 ]
@@ -571,7 +571,7 @@
           }
         }
       ],
-      "title": "Timeline",
+      "title": "时间线",
       "transformations": [
         {
           "id": "organize",

@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -233,7 +233,7 @@
           }
         }
       ],
-      "title": "Charge Level",
+      "title": "充电电量",
       "transformations": [
         {
           "id": "configFromData",
@@ -317,7 +317,7 @@
           "text": "7200",
           "value": "7200"
         },
-        "description": "Data used to calculate Moving Average / Percentiles is unevenly sampled in TeslaMate. To avoid biases towards more frequently sampled values, the data is bucketed. For buckets without sampled values, the last observed value is carried forward. Bucketing is not time-weighted but is a simple average. Increasing the bucket width results in a loss of accuracy.",
+        "description": "TeslaMate 用于计算移动平均 / 百分位数的数据采样不均匀。为避免偏向采样更频繁的值,数据被分桶处理。没有采样值的桶沿用上一次的观测值。分桶采用简单平均而非按时间加权。增大桶宽度会降低精度。",
         "includeAll": false,
         "label": "Bucket Width",
         "name": "bucket_width",

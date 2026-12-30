@@ -71,7 +71,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -461,7 +461,7 @@
           }
         }
       ],
-      "title": "Projected Range - Battery Level",
+      "title": "预估续航 - 电量",
       "type": "timeseries"
     },
     {
@@ -669,7 +669,7 @@
           }
         }
       ],
-      "title": "Projected Range - Outdoor Temp",
+      "title": "预估续航 - 室外温度",
       "type": "timeseries"
     }
   ],

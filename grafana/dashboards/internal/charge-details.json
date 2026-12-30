@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -135,7 +135,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "SOC"
+                "value": "电量"
               },
               {
                 "id": "unit",
@@ -440,7 +440,7 @@
       "links": [
         {
           "targetBlank": true,
-          "title": "Set cost",
+          "title": "设置费用",
           "url": "${base_url:raw}/charge-cost/${charging_process_id}"
         }
       ],
@@ -617,7 +617,7 @@
           ]
         }
       ],
-      "title": "Duration",
+      "title": "时长",
       "type": "stat"
     },
     {

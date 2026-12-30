@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -423,7 +423,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Ideal range"
+                "value": "Ø 理想续航"
               }
             ]
           },
@@ -447,7 +447,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Rated range"
+                "value": "Ø 额定续航"
               }
             ]
           }

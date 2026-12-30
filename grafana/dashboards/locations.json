@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -766,7 +766,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Updated at"
+                "value": "更新时间"
               },
               {
                 "id": "unit",
@@ -1033,7 +1033,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Time"
+                "value": "时间"
               },
               {
                 "id": "unit",
@@ -1160,7 +1160,7 @@
     "list": [
       {
         "current": {
-          "text": "All",
+          "text": "全部",
           "value": "$__all"
         },
         "datasource": {

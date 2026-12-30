@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -1550,7 +1550,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Show charge details",
+                    "title": "显示充电详情",
                     "url": "/d/BHhxFeZRz/charge-details?from=${__data.fields.start_date.numeric}&to=${__data.fields.end_date.numeric}&var-car_id=${car_id}&var-charging_process_id=${__data.fields.charging_process_id.numeric}"
                   }
                 ]
@@ -1739,7 +1739,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Only End Battery Level of last Charging Process considered for consecutive Charging Processes",
+      "description": "连续充电过程仅取最后一次充电的结束电量",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1777,7 +1777,7 @@
               },
               {
                 "id": "displayName",
-                "value": "SOC"
+                "value": "电量"
               },
               {
                 "id": "custom.cellOptions",
@@ -1932,7 +1932,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Only Start Battery Level of first Charging Process considered for consecutive Charging Processes",
+      "description": "连续充电过程仅取第一次充电的开始电量",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1970,7 +1970,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "SOC"
+                "value": "电量"
               },
               {
                 "id": "unit",

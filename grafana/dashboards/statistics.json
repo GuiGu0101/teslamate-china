@@ -33,7 +33,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -114,7 +114,7 @@
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Trip",
+                    "title": "旅程",
                     "url": "/d/FkUpJpQZk/trip?from=${__data.fields.date_from}&to=${__data.fields.date_to}&var-car_id=$car_id"
                   }
                 ]
@@ -172,6 +172,10 @@
               },
               {
                 "id": "decimals"
+              },
+              {
+                "id": "displayName",
+                "value": "驾驶效率"
               }
             ]
           },
@@ -190,7 +194,7 @@
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Charging stats",
+                    "title": "充电统计",
                     "url": "/d/-pkIkhmRz/charging-stats?from=${__data.fields.date_from}&to=${__data.fields.date_to}&var-car_id=$car_id"
                   }
                 ]
@@ -202,6 +206,10 @@
               {
                 "id": "custom.minWidth",
                 "value": 120
+              },
+              {
+                "id": "displayName",
+                "value": "消耗能量"
               }
             ]
           },
@@ -252,7 +260,7 @@
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Charges",
+                    "title": "充电",
                     "url": "/d/TSmNYvRRk/charges?from=${__data.fields.date_from}&to=${__data.fields.date_to}&var-car_id=$car_id"
                   }
                 ]
@@ -274,7 +282,7 @@
                 "value": [
                   {
                     "targetBlank": true,
-                    "title": "Drives",
+                    "title": "行程",
                     "url": "/d/Y8upc6ZRk/drives?from=${__data.fields.date_from}&to=${__data.fields.date_to}&var-car_id=$car_id"
                   }
                 ]
@@ -297,7 +305,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "custom.minWidth",
@@ -317,7 +325,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Temp"
+                "value": "Ø 温度"
               },
               {
                 "id": "thresholds",
@@ -359,7 +367,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "unit",
@@ -387,7 +395,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               }
             ]
           },
@@ -399,7 +407,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (gross)"
+                "value": "Ø 能耗(毛)"
               },
               {
                 "id": "unit",
@@ -419,7 +427,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               },
               {
                 "id": "unit",
@@ -439,7 +447,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (gross)"
+                "value": "Ø 能耗(毛)"
               },
               {
                 "id": "unit",
@@ -459,7 +467,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Temp"
+                "value": "Ø 温度"
               },
               {
                 "id": "unit",
@@ -1183,7 +1191,7 @@
       },
       {
         "current": {
-          "text": "month",
+          "text": "月",
           "value": "month"
         },
         "includeAll": false,
@@ -1233,7 +1241,7 @@
           "text": "0",
           "value": "0"
         },
-        "description": "When enabled \"Ø Consumption (gross)\" will be calculated via Positions instead of Charging Processes and Drives.\n\nWhile being more accurate (especially for shorter periods) this will be slow on slow hardware!",
+        "description": "启用后,\"Ø 能耗(毛)\" 将基于位置点(Positions)而非充电过程和行程计算。\n\n这样更准确(尤其是较短的时间段),但在性能较弱的硬件上会更慢!",
         "includeAll": false,
         "label": "High Precision",
         "name": "high_precision",

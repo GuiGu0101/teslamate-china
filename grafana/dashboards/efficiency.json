@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -167,7 +167,7 @@
           }
         }
       ],
-      "title": "Current $preferred_range efficiency",
+      "title": "当前 $preferred_range 效率",
       "type": "stat"
     },
     {
@@ -257,7 +257,7 @@
           }
         }
       ],
-      "title": "Charges",
+      "title": "充电",
       "type": "stat"
     },
     {
@@ -342,7 +342,7 @@
           "withTransforms": true
         }
       ],
-      "title": "Energy Added",
+      "title": "新增能量",
       "transformations": [
         {
           "id": "filterFieldsByName",
@@ -356,7 +356,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "(Range lost while driving * Efficiency) / Distance driven",
+      "description": "(行驶中损失的续航 × 效率) ÷ 行驶距离",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -405,7 +405,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               }
             ]
           }
@@ -480,7 +480,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "(Range lost * Efficiency) / Distance driven",
+      "description": "(损失的续航 × 效率) ÷ 行驶距离",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -529,7 +529,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               }
             ]
           }
@@ -618,7 +618,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Distance of all logged drives",
+      "description": "所有记录行程的距离",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -769,7 +769,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Temperature"
+                "value": "温度"
               },
               {
                 "id": "unit",
@@ -789,7 +789,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Temperature"
+                "value": "温度"
               },
               {
                 "id": "unit",
@@ -809,7 +809,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Driving Efficiency"
+                "value": "驾驶效率"
               },
               {
                 "id": "unit",
@@ -864,7 +864,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               },
               {
                 "id": "unit",
@@ -884,7 +884,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               },
               {
                 "id": "unit",
@@ -904,7 +904,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "unit",
@@ -924,7 +924,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "unit",
@@ -944,7 +944,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Speed"
+                "value": "Ø 速度"
               },
               {
                 "id": "unit",
@@ -964,7 +964,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Speed"
+                "value": "Ø 速度"
               },
               {
                 "id": "unit",
@@ -1036,7 +1036,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Average consumption over time grouped by time interval",
+      "description": "按时间区间分组的平均能耗趋势",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1114,7 +1114,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               }
             ]
           },
@@ -1130,7 +1130,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               }
             ]
           },
@@ -1146,7 +1146,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Period Average"
+                "value": "周期平均"
               },
               {
                 "id": "color",
@@ -1183,7 +1183,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Period Average"
+                "value": "周期平均"
               },
               {
                 "id": "color",
@@ -1265,7 +1265,7 @@
           }
         }
       ],
-      "title": "Efficiency Trend",
+      "title": "效率趋势",
       "type": "timeseries"
     },
     {
@@ -1273,7 +1273,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Net consumption grouped by the average speed of each drive (20 km/h or 10 mph ranges).",
+      "description": "按每次行程的平均速度分组的净能耗(每 20 km/h 或 10 mph 一档)。",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1307,7 +1307,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Speed (km/h)"
+                "value": "Ø 速度 (km/h)"
               },
               {
                 "id": "custom.width",
@@ -1393,7 +1393,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Speed (mph)"
+                "value": "Ø 速度 (mph)"
               },
               {
                 "id": "custom.width",
@@ -1499,7 +1499,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               },
               {
                 "id": "unit",
@@ -1545,7 +1545,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø Consumption (net)"
+                "value": "Ø 能耗(净)"
               },
               {
                 "id": "unit",
@@ -1591,7 +1591,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "unit",
@@ -1611,7 +1611,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Distance"
+                "value": "距离"
               },
               {
                 "id": "unit",
@@ -1631,7 +1631,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Drives"
+                "value": "行程"
               },
               {
                 "id": "custom.width",
@@ -1647,7 +1647,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Energy Used"
+                "value": "消耗能量"
               },
               {
                 "id": "unit",
@@ -1705,7 +1705,7 @@
           }
         }
       ],
-      "title": "Consumption by Speed",
+      "title": "按速度统计的能耗",
       "type": "table"
     },
     {
@@ -1746,7 +1746,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Efficiency"
+                "value": "效率"
               },
               {
                 "id": "unit",
@@ -1762,7 +1762,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Efficiency"
+                "value": "效率"
               },
               {
                 "id": "unit",
@@ -1816,7 +1816,7 @@
           }
         }
       ],
-      "title": "Derived ideal efficiencies",
+      "title": "推算理想效率",
       "type": "table"
     },
     {
@@ -1861,7 +1861,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Efficiency"
+                "value": "效率"
               }
             ]
           },
@@ -1873,7 +1873,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Efficiency"
+                "value": "效率"
               },
               {
                 "id": "unit",
@@ -1927,7 +1927,7 @@
           }
         }
       ],
-      "title": "Derived rated efficiencies",
+      "title": "推算额定效率",
       "type": "table"
     }
   ],

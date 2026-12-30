@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -1557,7 +1557,7 @@
           "text": "",
           "value": ""
         },
-        "description": "Comma separated list of locations to exclude. Ex: home, work",
+        "description": "要排除的地点列表,逗号分隔。例如: 家, 公司",
         "label": "Exclude locations",
         "name": "exclude",
         "options": [

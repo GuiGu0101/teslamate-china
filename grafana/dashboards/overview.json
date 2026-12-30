@@ -21,7 +21,7 @@
       }
     ]
   },
-  "description": "A high level overview of your car",
+  "description": "车辆总体概览",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -41,7 +41,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -546,7 +546,7 @@
       "links": [
         {
           "targetBlank": true,
-          "title": "Charge Level",
+          "title": "充电电量",
           "url": "/d/WopVO_mgz/charge-level?${__url_time_range}"
         }
       ],
@@ -604,7 +604,7 @@
           }
         }
       ],
-      "title": "Charge Level",
+      "title": "充电电量",
       "type": "timeseries"
     },
     {
@@ -1097,7 +1097,7 @@
       "links": [
         {
           "targetBlank": true,
-          "title": "Updates",
+          "title": "软件更新",
           "url": "/d/IiC07mgWz/updates"
         }
       ],
@@ -1215,7 +1215,7 @@
       "links": [
         {
           "targetBlank": true,
-          "title": "Mileage",
+          "title": "里程",
           "url": "/d/NjtMTFggz/mileage"
         }
       ],
@@ -1449,7 +1449,7 @@
       "links": [
         {
           "targetBlank": true,
-          "title": "Charging Stats",
+          "title": "充电统计",
           "url": "/d/-pkIkhmRz/charging-stats?${__url_time_range}"
         }
       ],
@@ -1921,7 +1921,7 @@
       "links": [
         {
           "targetBlank": true,
-          "title": "States",
+          "title": "状态",
           "url": "/d/xo4BNRkZz/states?${__url_time_range}"
         }
       ],

@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表盘",
       "type": "dashboards"
     }
   ],
@@ -44,7 +44,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "**Usable (now)** is the estimated current battery capacity. It is average of the estimated capacity reported by the last 10 charging sessions to have a better estimation.\n\nIf you see just '1.0 kWh' here, it means that you need at least a long charge session.\n\n**Usable (new)** is the estimated Battery Capacity since you begun to use TeslaMate. That's why, the more data you have logged from your brand new car the better. For those who have not used TeslaMate since they got their new car, or for those who have bought it second hand, set the usable capacity when new in the TeslaMate settings of the car for a better estimation.",
+      "description": "**可用(现在)** 是当前电池容量的估计值,取最近 10 次充电报告的容量估计的平均值。\n\n如果这里只显示 '1.0 kWh',说明至少需要一次长时间充电。\n\n**可用(初始)** 是开始使用 TeslaMate 时的估计电池容量。因此,从新车开始记录的数据越多越好。对于没有从新车开始使用 TeslaMate 的用户,或购买二手车的用户,可在 TeslaMate 的车辆设置中填写新车时的可用容量,以获得更准确的估计。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -186,7 +186,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Max range (new)"
+                "value": "最大续航(初始)"
               }
             ]
           },
@@ -198,7 +198,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Max range (now)"
+                "value": "最大续航(当前)"
               }
             ]
           },
@@ -210,7 +210,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Range lost"
+                "value": "续航损失"
               }
             ]
           }
@@ -279,7 +279,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "\"Logged\" is the distance traveled that is saved on TeslaMate database.\n\n\"Mileage\" is the distance the car has traveled since using TeslaMate.\n\nSo, if there is a difference between both values, it is the distance that for some reason a drive hasn't been fully recorded, for example due to a bug or an unexpected restart and that TeslaMate has not been able to record, either due to lack of connection, areas without signal, or that it has been out of service.",
+      "description": "\"已记录\" 是保存在 TeslaMate 数据库中的行驶距离。\n\n\"里程\" 是车辆自使用 TeslaMate 以来行驶的距离。\n\n因此,如果两个值存在差异,说明某次行程由于某种原因(例如 bug 或意外重启)未被完整记录,而 TeslaMate 也因断网、无信号区域或停机等原因未能补记这段距离。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -580,7 +580,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "This dashboard is meant to have a look of the Battery health based on the data logged in TeslaMate. So, the more data you have logged from your brand new car the better.\n\n**Degradation** is just an estimated value to have a reference, measured on **usable battery level** of every charging session with enough kWh added (in order to avoid dirty data from the sample), calculated according to the rated efficiency of the car.",
+      "description": "本仪表盘用于根据 TeslaMate 记录的数据查看电池健康状况。因此,从新车开始记录的数据越多越好。\n\n**衰减** 仅为参考估计值,基于每次充电量足够大(以避免样本脏数据)的充电会话的 **可用电池电量** 测量,并按车辆的额定效率计算。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -789,7 +789,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "\"# of Charging cycles\" is estimated by dividing the whole energy added to the battery by the battery capacity when new.\n\n\"Charging Efficiency\" is estimated on the difference between energy used from the charger and energy added to the battery.",
+      "description": "\"充电循环次数\" 是用充入电池的总能量除以新车时的电池容量估算的。\n\n\"充电效率\" 根据充电器消耗的能量与充入电池的能量之差估算。",
       "fieldConfig": {
         "defaults": {
           "mappings": [],
@@ -1201,7 +1201,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "This is the Derived Rated Efficiency that TeslaMate calculates based on battery charges. \nThis information can be seen in more detail on the \"Efficiency\" dashboard.",
+      "description": "这是 TeslaMate 根据电池充电计算出的推算额定效率。\n详细信息可在 \"效率 (Efficiency)\" 仪表盘中查看。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1487,7 +1487,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Mileage"
+                "value": "里程表"
               }
             ]
           },
@@ -1499,7 +1499,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Battery Capacity"
+                "value": "电池容量"
               },
               {
                 "id": "unit",
