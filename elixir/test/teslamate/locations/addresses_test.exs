@@ -15,7 +15,7 @@ defmodule TeslaMate.LocationsAddressesTest do
       longitude: 120.5,
       name: "some name",
       neighbourhood: "some neighbourhood",
-      osm_id: 42,
+      osm_id: "42",
       osm_type: "way",
       postcode: "some postcode",
       raw: %{},
@@ -33,7 +33,7 @@ defmodule TeslaMate.LocationsAddressesTest do
       longitude: -112.7,
       name: "some updated name",
       neighbourhood: "some updated neighbourhood",
-      osm_id: 43,
+      osm_id: "43",
       osm_type: "road",
       postcode: "some updated postcode",
       raw: %{},
@@ -80,7 +80,7 @@ defmodule TeslaMate.LocationsAddressesTest do
       assert address.longitude == Decimal.new("120.500000")
       assert address.name == "some name"
       assert address.neighbourhood == "some neighbourhood"
-      assert address.osm_id == 42
+      assert address.osm_id == "42"
       assert address.osm_type == "way"
       assert address.postcode == "some postcode"
       assert address.raw == %{}
@@ -114,7 +114,7 @@ defmodule TeslaMate.LocationsAddressesTest do
       assert address.longitude == Decimal.new("-112.700000")
       assert address.name == "some updated name"
       assert address.neighbourhood == "some updated neighbourhood"
-      assert address.osm_id == 43
+      assert address.osm_id == "43"
       assert address.osm_type == "road"
       assert address.postcode == "some updated postcode"
       assert address.raw == %{}

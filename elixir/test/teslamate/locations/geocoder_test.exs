@@ -85,7 +85,7 @@ defmodule TeslaMate.Locations.GeocoderTest do
                   longitude: "41.1288167",
                   name: "Kahve Deryası",
                   neighbourhood: "Ziyagökalp Mahallesi",
-                  osm_id: 5_983_038_298,
+                  osm_id: "5983038298",
                   osm_type: "node",
                   postcode: "72060",
                   road: "Cihan Kavşağı",
@@ -180,7 +180,7 @@ defmodule TeslaMate.Locations.GeocoderTest do
                   longitude: "149.1049118",
                   name: "Burrumarra Avenue",
                   neighbourhood: "Ngunnawal",
-                  osm_id: 263_936_866,
+                  osm_id: "263936866",
                   osm_type: "way",
                   postcode: "2913",
                   road: "Burrumarra Avenue",
@@ -253,7 +253,7 @@ defmodule TeslaMate.Locations.GeocoderTest do
                   raw: %{"error" => "Unable to geocode"},
                   latitude: 0.0,
                   longitude: 0.0,
-                  osm_id: 0,
+                  osm_id: "0",
                   osm_type: "unknown"
                 }}
     end

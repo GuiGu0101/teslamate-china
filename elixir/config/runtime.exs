@@ -112,8 +112,14 @@ end
 config :teslamate,
   default_geofence: System.get_env("DEFAULT_GEOFENCE")
 
+# AMap Web API is used for geocoding; disabled in test so that the geocoder
+# tests (which mock Nominatim) exercise the Nominatim code path.
 config :teslamate, :amap_web_api,
-  api_key: System.get_env("AMAP_WEB_API_KEY", "56ca3a6d4b51f6d9d39fbb682ef7bb09")
+  api_key:
+    if(config_env() == :test,
+      do: nil,
+      else: System.get_env("AMAP_WEB_API_KEY", "56ca3a6d4b51f6d9d39fbb682ef7bb09")
+    )
 
 config :teslamate, :amap_js_api,
   api_key: System.get_env("AMAP_JS_API_KEY", "772348bfb6f71f4a02e664e7f728243d"),
