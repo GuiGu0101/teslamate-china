@@ -13,13 +13,8 @@ vsn:
 
 teslamate: vsn ## Build teslamate Docker image
 	@docker build --pull \
-<<<<<<< HEAD
-			-t guigu1/$(APP_NAME):$(APP_VSN) .
-=======
 			--build-arg TESLAMATE_REVISION=$(REVISION) \
-			-t $(APP_NAME):$(APP_VSN)-$(REVISION) \
-			-t $(APP_NAME) .
->>>>>>> v4.6.0
+			-t guigu1/$(APP_NAME):$(APP_VSN) .
 
 grafana: vsn ## Build  teslamate-grafana Docker image
 	@docker build --pull -f grafana/Dockerfile -t guigu1/teslamate-grafana:$(APP_VSN) .
