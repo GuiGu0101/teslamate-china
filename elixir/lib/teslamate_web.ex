@@ -25,7 +25,7 @@ defmodule TeslaMateWeb do
   def controller do
     quote do
       use Phoenix.Controller,
-        formats: [html: "View", json: "View", xml: "View"]
+        formats: [html: "View", json: "View", xml: "View", kml: "View"]
 
       plug :put_layout, html: {TeslaMateWeb.LayoutView, :app}
 

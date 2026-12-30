@@ -38,6 +38,15 @@
       "url": "${base_url:raw}/drive/$drive_id/gpx"
     },
     {
+      "icon": "",
+      "tags": [],
+      "targetBlank": true,
+      "title": "导出 KML",
+      "tooltip": "",
+      "type": "link",
+      "url": "${base_url:raw}/drive/$drive_id/kml"
+    },
+    {
       "asDropdown": true,
       "icon": "external link",
       "tags": [

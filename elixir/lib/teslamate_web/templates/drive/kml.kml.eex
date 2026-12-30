@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name><%= DateTime.to_iso8601(@drive.start_date) %></name>
+    <description>TeslaMate drive</description>
+    <Style id="track">
+      <LineStyle>
+        <color>ff00e5ff</color>
+        <width>4</width>
+      </LineStyle>
+    </Style>
+    <Placemark>
+      <name><%= DateTime.to_iso8601(@drive.start_date) %></name>
+      <styleUrl>#track</styleUrl>
+      <LineString>
+        <altitudeMode>clampToGround</altitudeMode>
+        <coordinates>
+          <%= for position <- @drive.positions do %><% {lat, lng} = TeslaMate.Convert.to_wgs84(position.latitude, position.longitude, position.coord_type) %><%= Float.round(lng, 6) %>,<%= Float.round(lat, 6) %>,<%= if is_nil(position.elevation), do: 0, else: position.elevation %> <% end %>
+        </coordinates>
+      </LineString>
+    </Placemark>
+  </Document>
+</kml>

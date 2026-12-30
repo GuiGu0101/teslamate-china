@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+  <Document>
+    <name><%= DateTime.to_iso8601(@drive.start_date) %></name>
+    <description>TeslaMate drive</description>
+    <Style id="track">
+      <LineStyle>
+        <color>ff00e5ff</color>
+        <width>4</width>
+      </LineStyle>
+    </Style>
+    <StyleMap id="vehicle_track">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#vehicle_track_n</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#vehicle_track_n</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="vehicle_track_n">
+      <IconStyle>
+        <Icon>
+          <href>https://earth.google.com/images/kml-icons/track-directional/track-0.png</href>
+        </Icon>
+      </IconStyle>
+      <LineStyle>
+        <color>99ffac59</color>
+        <width>5</width>
+      </LineStyle>
+    </Style>
+    <Placemark>
+      <name><%= DateTime.to_iso8601(@drive.start_date) %></name>
+      <styleUrl>#track</styleUrl>
+      <LineString>
+        <altitudeMode>clampToGround</altitudeMode>
+        <coordinates>
+          <%= for position <- @drive.positions do %><% {lat, lng} = TeslaMate.Convert.to_wgs84(position.latitude, position.longitude, position.coord_type) %><%= Float.round(lng, 6) %>,<%= Float.round(lat, 6) %>,<%= if is_nil(position.elevation), do: 0, else: position.elevation %> <% end %>
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>车辆轨迹</name>
+      <styleUrl>#vehicle_track</styleUrl>
+      <gx:Track>
+        <altitudeMode>clampToGround</altitudeMode>
+        <%= for position <- @drive.positions do %>
+        <when><%= DateTime.to_iso8601(position.date) %></when>
+        <% end %>
+        <%= for position <- @drive.positions do %>
+        <% {lat, lng} = TeslaMate.Convert.to_wgs84(position.latitude, position.longitude, position.coord_type) %>
+        <gx:coord><%= Float.round(lng, 6) %> <%= Float.round(lat, 6) %> <%= if is_nil(position.elevation), do: 0, else: position.elevation %></gx:coord>
+        <% end %>
+      </gx:Track>
+    </Placemark>
+    <gx:Tour>
+      <name>航迹回放</name>
+      <gx:Playlist>
+        <%= for stop <- @tour do %>
+        <gx:FlyTo>
+          <gx:duration><%= stop.duration %></gx:duration>
+          <gx:flyToMode>smooth</gx:flyToMode>
+          <LookAt>
+            <longitude><%= Float.round(stop.lng, 6) %></longitude>
+            <latitude><%= Float.round(stop.lat, 6) %></latitude>
+            <heading><%= Float.round(stop.heading, 1) %></heading>
+            <tilt>65</tilt>
+            <range><%= stop.range %></range>
+            <gx:altitudeMode>clampToGround</gx:altitudeMode>
+          </LookAt>
+        </gx:FlyTo>
+        <% end %>
+      </gx:Playlist>
+    </gx:Tour>
+  </Document>
+</kml>

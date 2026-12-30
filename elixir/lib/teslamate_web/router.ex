@@ -37,6 +37,7 @@ defmodule TeslaMateWeb.Router do
 
     get "/", CarController, :index
     get "/drive/:id/gpx", DriveController, :gpx
+    get "/drive/:id/kml", DriveController, :kml
     get "/notice", LegalController, :notice
     get "/license", LegalController, :license
 
