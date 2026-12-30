@@ -4,7 +4,8 @@
         <name><%= DateTime.to_iso8601(@drive.start_date) %></name>
         <trkseg>
             <%= for position <- @drive.positions do %>
-            <trkpt lat="<%= position.latitude %>" lon="<%= position.longitude %>">
+            <% {lat, lng} = TeslaMate.Convert.to_wgs84(position.latitude, position.longitude, position.coord_type) %>
+            <trkpt lat="<%= Float.round(lat, 6) %>" lon="<%= Float.round(lng, 6) %>">
                 <%= if not is_nil(position.elevation) do %>
                 <ele><%= position.elevation %></ele>
                 <% end %>
