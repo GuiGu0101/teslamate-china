@@ -3,7 +3,7 @@ defmodule TeslaMate.Vehicles.VehicleTest do
 
   alias TeslaMate.Vehicles.Vehicle.Summary
   alias TeslaMate.Vehicles.Vehicle
-  alias TeslaMate.Log.{Car, Update}
+  alias TeslaMate.Log.{Car, Drive, Update}
 
   describe "starting" do
     test "does not fetch again after an import completes", %{test: name} do
@@ -78,6 +78,137 @@ defmodule TeslaMate.Vehicles.VehicleTest do
       assert_receive {:pubsub, {:broadcast, _server, _topic, %Summary{state: :asleep}}}
 
       refute_receive _
+    end
+  end
+
+  # Live, a reading that ends a state is read again from :start, and the state
+  # starts at the repeated reading. In an import, the next read is the next
+  # row, so the state starts at the row that ended the previous one.
+  describe "a reading that ends a state" do
+    for {state, atom} <- [{"asleep", :asleep}, {"offline", :offline}] do
+      test "ending :online with #{state} is read again live", %{test: name} do
+        now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+        events = [
+          {:snapshot, {:ok, online_event(now_ts)}},
+          {:ok, dated_event(unquote(state), now_ts + 1)},
+          {:ok, dated_event(unquote(state), now_ts + 2)}
+        ]
+
+        :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
+
+        online = date(now_ts)
+        assert_receive {:start_state, car, :online, date: ^online}
+
+        state_start = date(now_ts + 2)
+        assert_receive {:start_state, ^car, unquote(atom), date: ^state_start}
+        refute_receive {:start_state, _, _, _}
+      end
+
+      test "ending :online with #{state} starts the #{state} state at that row in an import",
+           %{test: name} do
+        now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+        events = [
+          {:snapshot, {:ok, online_event(now_ts)}},
+          {:ok, dated_event(unquote(state), now_ts + 1)},
+          {:ok, dated_event(unquote(state), now_ts + 2)},
+          {:error, :import_complete}
+        ]
+
+        :ok = start_vehicle(name, events, import?: true, settings: %{use_streaming_api: false})
+
+        online = date(now_ts)
+        assert_receive {:start_state, car, :online, date: ^online}
+
+        state_start = date(now_ts + 1)
+        assert_receive {:start_state, ^car, unquote(atom), date: ^state_start}
+        refute_receive {:start_state, _, _, _}
+      end
+    end
+
+    test "ending :asleep with a single offline reading is read again live", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("asleep", now_ts)},
+        {:ok, dated_event("offline", now_ts + 1)},
+        {:snapshot, {:ok, online_event(now_ts + 2)}}
+      ]
+
+      :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
+
+      asleep = date(now_ts)
+      assert_receive {:start_state, car, :asleep, date: ^asleep}
+
+      # The repeated reading is online: the offline reading leaves no state.
+      online = date(now_ts + 2)
+      assert_receive {:start_state, ^car, :online, date: ^online}
+      refute_receive {:start_state, _, _, _}
+    end
+
+    test "ending :asleep with a single offline row logs the offline state in an import",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("asleep", now_ts)},
+        {:ok, dated_event("offline", now_ts + 1)},
+        {:snapshot, {:ok, online_event(now_ts + 2)}},
+        {:error, :import_complete}
+      ]
+
+      :ok = start_vehicle(name, events, import?: true, settings: %{use_streaming_api: false})
+
+      asleep = date(now_ts)
+      assert_receive {:start_state, car, :asleep, date: ^asleep}
+
+      offline = date(now_ts + 1)
+      assert_receive {:start_state, ^car, :offline, date: ^offline}
+
+      online = date(now_ts + 2)
+      assert_receive {:start_state, ^car, :online, date: ^online}
+      refute_receive {:start_state, _, _, _}
+    end
+
+    test "ending :offline with asleep is read again live", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("offline", now_ts)},
+        {:ok, dated_event("asleep", now_ts + 1)},
+        {:ok, dated_event("asleep", now_ts + 2)}
+      ]
+
+      :ok = start_vehicle(name, events, settings: %{use_streaming_api: false})
+
+      offline = date(now_ts)
+      assert_receive {:start_state, car, :offline, date: ^offline}
+
+      asleep = date(now_ts + 2)
+      assert_receive {:start_state, ^car, :asleep, date: ^asleep}
+      refute_receive {:start_state, _, _, _}
+    end
+
+    test "ending :offline with asleep starts the asleep state at that row in an import",
+         %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, dated_event("offline", now_ts)},
+        {:ok, dated_event("asleep", now_ts + 1)},
+        {:ok, dated_event("asleep", now_ts + 2)},
+        {:error, :import_complete}
+      ]
+
+      :ok = start_vehicle(name, events, import?: true, settings: %{use_streaming_api: false})
+
+      offline = date(now_ts)
+      assert_receive {:start_state, car, :offline, date: ^offline}
+
+      asleep = date(now_ts + 1)
+      assert_receive {:start_state, ^car, :asleep, date: ^asleep}
+      refute_receive {:start_state, _, _, _}
     end
   end
 
@@ -356,16 +487,36 @@ defmodule TeslaMate.Vehicles.VehicleTest do
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
 
-      assert_receive {:start_drive, ^car}
-      assert_receive {:insert_position, drive, %{longitude: 0.1, speed: 8}}
+      assert_receive {:start_drive, ^car, drive_start}
+      assert_receive {:insert_position, drive, %{date: ^drive_start, longitude: 0.1, speed: 8}}
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :driving}}}
       assert_receive {:insert_position, ^drive, %{longitude: 0.1, speed: 80}}
-      assert_receive {:close_drive, ^drive, []}
+      assert_receive {:close_drive, ^drive}
+      assert_drive_addresses_put()
       assert_receive {:"$websockex_cast", :disconnect}
 
       assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :start}}}
 
       refute_receive _
+    end
+
+    test "does not look up addresses of a drive deleted on closing", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts - 1)},
+        {:ok, drive_event(now_ts + 0, "D", 5)},
+        {:error, :vehicle_in_service}
+      ]
+
+      :ok = start_vehicle(name, events)
+
+      assert_receive {:start_drive, _car, %DateTime{}}
+      assert_receive {:close_drive, %Drive{}}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :start}}}
+
+      refute_received {:find_address, _, _}
+      refute_received {:update_drive, _, _}
     end
 
     @tag :capture_log
@@ -464,6 +615,86 @@ defmodule TeslaMate.Vehicles.VehicleTest do
       for _ <- 1..10 do
         assert %Summary{state: :online, healthy: true} = Vehicle.summary(name)
       end
+    end
+
+    for state <- ["asleep", "offline"], display_name <- [nil, ""] do
+      @tag :capture_log
+      test "keeps the display name if #{state} without vehicle data reports #{inspect(display_name)}",
+           %{test: name} do
+        now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+        state = unquote(state)
+
+        events = [
+          {:ok, online_event(now_ts, display_name: "foo")},
+          {:error, :vehicle_unavailable},
+          {:get_vehicle,
+           {:ok, %TeslaApi.Vehicle{state: state, display_name: unquote(display_name)}}}
+        ]
+
+        :ok = start_vehicle(name, events)
+
+        assert_receive {:start_state, car, :online, date: _}
+        assert_receive {ApiMock, {:stream, 1000, _}}
+        assert_receive {:insert_position, ^car, %{}}
+
+        assert_receive {:pubsub,
+                        {:broadcast, _, _, %Summary{state: :online, display_name: "foo"}}}
+
+        state = String.to_existing_atom(state)
+        assert_receive {:start_state, ^car, ^state, [date: _]}
+        assert_receive {:"$websockex_cast", :disconnect}
+
+        assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: ^state, display_name: "foo"}}}
+
+        refute_receive _
+      end
+    end
+
+    @tag :capture_log
+    test "shows the display name of an asleep response without vehicle data", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts, display_name: "foo")},
+        {:error, :vehicle_unavailable},
+        {:get_vehicle, {:ok, %TeslaApi.Vehicle{state: "asleep", display_name: "bar"}}}
+      ]
+
+      :ok = start_vehicle(name, events)
+
+      assert_receive {:start_state, car, :online, date: _}
+      assert_receive {ApiMock, {:stream, 1000, _}}
+      assert_receive {:insert_position, ^car, %{}}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online, display_name: "foo"}}}
+
+      assert_receive {:start_state, ^car, :asleep, [date: _]}
+      assert_receive {:"$websockex_cast", :disconnect}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :asleep, display_name: "bar"}}}
+      # the observed name is broadcast once the response is handled
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :start, display_name: "bar"}}}
+
+      refute_receive _
+    end
+
+    test "shows a blank display name of a poll with vehicle data", %{test: name} do
+      now_ts = DateTime.utc_now() |> DateTime.to_unix(:millisecond)
+
+      events = [
+        {:ok, online_event(now_ts, display_name: "foo")},
+        {:ok, online_event(now_ts + 1, display_name: nil)},
+        fn -> Process.sleep(10_000) end
+      ]
+
+      :ok = start_vehicle(name, events)
+
+      assert_receive {:start_state, car, :online, date: _}
+      assert_receive {ApiMock, {:stream, 1000, _}}
+      assert_receive {:insert_position, ^car, %{}}
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online, display_name: "foo"}}}
+
+      assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online, display_name: nil}}}
+
+      refute_receive _
     end
   end
 
@@ -570,4 +801,6 @@ defmodule TeslaMate.Vehicles.VehicleTest do
       refute_receive _, 100
     end
   end
+
+  defp date(ts), do: DateTime.from_unix!(ts, :millisecond)
 end

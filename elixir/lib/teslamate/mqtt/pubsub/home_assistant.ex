@@ -145,7 +145,6 @@ defmodule TeslaMate.Mqtt.PubSub.HomeAssistant do
         |> resolve_topics(car_id, namespace)
         |> Map.put(:platform, component)
         |> Map.put(:unique_id, "#{node}_#{component_id}")
-        |> Map.put(:object_id, "tesla_#{object_id}")
         |> then(&{component_id, &1})
       end)
 
@@ -188,6 +187,7 @@ defmodule TeslaMate.Mqtt.PubSub.HomeAssistant do
     }
     |> maybe_put(:configuration_url, base_url)
     |> maybe_put(:sw_version, non_empty(summary.version))
+    |> maybe_put(:serial_number, non_empty(get_in(summary.car.vin)))
   end
 
   @doc """

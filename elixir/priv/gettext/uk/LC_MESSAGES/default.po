@@ -113,17 +113,17 @@ msgstr "Засинає"
 msgid "unavailable"
 msgstr "недоступно"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:364
+#: lib/teslamate_web/live/settings_live/index.html.heex:392
 #, elixir-autogen, elixir-format
 msgid "Length"
 msgstr "Довжина"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:379
+#: lib/teslamate_web/live/settings_live/index.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "Temperature"
 msgstr "Температура"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:361
+#: lib/teslamate_web/live/settings_live/index.html.heex:389
 #, elixir-autogen, elixir-format
 msgid "Units"
 msgstr "Одиниці"
@@ -267,22 +267,22 @@ msgstr "Дальність (rated)"
 msgid "Charger Power"
 msgstr "Потужність зарядки"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:275
+#: lib/teslamate_web/live/settings_live/index.html.heex:303
 #, elixir-autogen, elixir-format
 msgid "Preferred Range"
 msgstr "Бажана дальність"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:271
+#: lib/teslamate_web/live/settings_live/index.html.heex:299
 #, elixir-autogen, elixir-format
 msgid "Range"
 msgstr "Дальність"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:283
+#: lib/teslamate_web/live/settings_live/index.html.heex:311
 #, elixir-autogen, elixir-format
 msgid "ideal"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:284
+#: lib/teslamate_web/live/settings_live/index.html.heex:312
 #, elixir-autogen, elixir-format
 msgid "rated"
 msgstr ""
@@ -292,7 +292,7 @@ msgstr ""
 msgid "Range (ideal)"
 msgstr "Дальність (ideal)"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:274
+#: lib/teslamate_web/live/settings_live/index.html.heex:302
 #, elixir-autogen, elixir-format
 msgid "The car's estimate of remaining range is based on a fixed energy consumption in Wh/km. The Wh/km factor is determined by Tesla and is not country specific whereas the rated range is based on regulatory tests in the different markets for that vehicle."
 msgstr "Авто розраховує залишок відстані базаючись на фіксованому споживання енергії в Вт/км. Одиниця Вт/км визначено Теслою і не змінюється для кожної країни окремо, в залежності від законодавства різних країн та відповідного тестування."
@@ -323,7 +323,7 @@ msgid "Outside Temperature"
 msgstr "Температура ззовні"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:484
-#: lib/teslamate_web/live/settings_live/index.html.heex:459
+#: lib/teslamate_web/live/settings_live/index.html.heex:487
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr "Версія"
@@ -343,19 +343,19 @@ msgstr "Відкрито"
 msgid "Remaining Time"
 msgstr "Залишилось часу"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:434
+#: lib/teslamate_web/live/settings_live/index.html.heex:462
 #: lib/teslamate_web/templates/layout/root.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Dashboards"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:412
+#: lib/teslamate_web/live/settings_live/index.html.heex:440
 #, elixir-autogen, elixir-format
 msgid "URLs"
 msgstr "Посилання"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:301
-#: lib/teslamate_web/live/settings_live/index.html.heex:415
+#: lib/teslamate_web/live/settings_live/index.html.heex:329
+#: lib/teslamate_web/live/settings_live/index.html.heex:443
 #, elixir-autogen, elixir-format
 msgid "Web App"
 msgstr "Веб Додаток"
@@ -377,6 +377,7 @@ msgid "Geo-fence \"%{name}\" updated"
 msgstr "Гео-позиція \"%{name}\" оновлена"
 
 #: lib/teslamate_web/live/car_live/summary.ex:157
+#: lib/teslamate_web/live/settings_live/index.ex:164
 #, elixir-autogen, elixir-format
 msgid "An error occurred"
 msgstr "Сталась помилка"
@@ -423,17 +424,17 @@ msgstr "Збережено!"
 msgid "Fetching vehicle data ..."
 msgstr "Отримую інформацію з машини"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:316
+#: lib/teslamate_web/live/settings_live/index.html.heex:344
 #, elixir-autogen, elixir-format
 msgid "Addresses"
 msgstr "Адреси"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:297
+#: lib/teslamate_web/live/settings_live/index.html.heex:325
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr "Мова"
 
-#: lib/teslamate_web/live/settings_live/index.ex:79
+#: lib/teslamate_web/live/settings_live/index.ex:234
 #, elixir-autogen, elixir-format
 msgid "There was a problem retrieving data from OpenStreetMap. Please try again later."
 msgstr "Виникла помилка під час отримання даних з OpenStreetMap. Спробуйте пізніше, будьласка"
@@ -452,12 +453,12 @@ msgstr[1] "Знайдено %{count} файли"
 msgstr[2] "Знайдено %{count} файли"
 
 #: lib/teslamate_web/live/import_live/index.ex:38
-#: lib/teslamate_web/live/import_live/index.html.heex:150
+#: lib/teslamate_web/live/import_live/index.html.heex:165
 #, elixir-autogen, elixir-format
 msgid "Import"
 msgstr "Імпорт"
 
-#: lib/teslamate_web/live/import_live/index.html.heex:128
+#: lib/teslamate_web/live/import_live/index.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "Time zone"
 msgstr "Часовий пояс"
@@ -478,7 +479,7 @@ msgstr "Вартість зарядки"
 msgid "Free Supercharging"
 msgstr "Безкоштовний суперчарджер"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:179
+#: lib/teslamate_web/live/settings_live/index.html.heex:207
 #, elixir-autogen, elixir-format
 msgid "General Settings"
 msgstr "Загальні налаштування"
@@ -537,17 +538,17 @@ msgstr "Пробіг"
 msgid "Streaming API"
 msgstr "Потокове API"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:484
+#: lib/teslamate_web/live/settings_live/index.html.heex:512
 #, elixir-autogen, elixir-format
 msgid "Documentation"
 msgstr "Документація"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:474
+#: lib/teslamate_web/live/settings_live/index.html.heex:502
 #, elixir-autogen, elixir-format
 msgid "GitHub"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:469
+#: lib/teslamate_web/live/settings_live/index.html.heex:497
 #: lib/teslamate_web/templates/layout/root.html.heex:190
 #, elixir-autogen, elixir-format
 msgid "Update available"
@@ -574,7 +575,7 @@ msgstr "За хвилину"
 msgid "Software Update available (%{version})"
 msgstr "Доступне оновлення ПЗ (%{version})"
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:502
+#: lib/teslamate_web/live/settings_live/index.html.heex:530
 #, elixir-autogen, elixir-format
 msgid "Sign out"
 msgstr "Вийти"
@@ -629,7 +630,7 @@ msgstr "Автоматично сгенерований ключ шифрува�
 msgid "To ensure that your <strong>Tesla API tokens are stored securely</strong>, an encryption key must be provided to TeslaMate via the <code>ENCRYPTION_KEY</code> environment variable. Otherwise, a <strong>login will be required after every restart</strong>."
 msgstr "Щоб переконатися що <strong>Tesla API токени зберігаються безпечно</strong>, ключ шифрування повинен передаватись TeslaMate через <code>ENCRYPTION_KEY</code> змінну в середовищі. Інакше, <strong>необхідно буде виконувати вхід, після кожного перезапуску</strong>."
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:394
+#: lib/teslamate_web/live/settings_live/index.html.heex:422
 #, elixir-autogen, elixir-format
 msgid "Tire Pressure"
 msgstr "Тиск"
@@ -679,27 +680,27 @@ msgstr "Сентрі Мод"
 msgid "View car location on Google Maps"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:339
+#: lib/teslamate_web/live/settings_live/index.html.heex:367
 #, elixir-autogen, elixir-format
 msgid "Appearance"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:348
+#: lib/teslamate_web/live/settings_live/index.html.heex:376
 #, elixir-autogen, elixir-format
 msgid "Dark"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:347
+#: lib/teslamate_web/live/settings_live/index.html.heex:375
 #, elixir-autogen, elixir-format
 msgid "Follow System"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:346
+#: lib/teslamate_web/live/settings_live/index.html.heex:374
 #, elixir-autogen, elixir-format
 msgid "Light"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:336
+#: lib/teslamate_web/live/settings_live/index.html.heex:364
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr ""
@@ -710,9 +711,9 @@ msgid "Service Mode"
 msgstr ""
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:185
-#, elixir-autogen, elixir-format, fuzzy
+#, elixir-autogen, elixir-format
 msgid "Downloading %{percent}%"
-msgstr "Завантаження оновлення"
+msgstr "Завантаження оновлення (%{percent}%)"
 
 #: lib/teslamate_web/live/car_live/summary.html.heex:181
 #, elixir-autogen, elixir-format
@@ -735,25 +736,18 @@ msgstr ""
 msgid "invalid values for %{fields}"
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:126
+#: lib/teslamate_web/live/import_live/index.ex:130
 #, elixir-autogen, elixir-format
 msgid "row could not be parsed"
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.html.heex:86
-#, elixir-autogen, elixir-format
-msgid "Skipped %{count} malformed row. Valid rows continued."
-msgid_plural "Skipped %{count} malformed rows. Valid rows continued."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-
-#: lib/teslamate_web/live/import_live/index.html.heex:94
+#: lib/teslamate_web/live/import_live/index.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "Skipped rows were not imported. Nearby drive or charge summaries may be incomplete."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.html.heex:106
+#: lib/teslamate_web/live/import_live/index.html.heex:85
+#: lib/teslamate_web/live/import_live/index.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "%{file}, row %{row}: %{reason}"
 msgstr ""
@@ -788,19 +782,14 @@ msgstr ""
 msgid "After a restart, unchanged completed files are skipped. The file active during a crash starts again from its beginning and may replay rows already stored; row-exact crash resume is not provided."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.html.heex:99
+#: lib/teslamate_web/live/import_live/index.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Rejected-row details are stored without source values so this report survives an interrupted import."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.html.heex:174
+#: lib/teslamate_web/live/import_live/index.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "Discard interrupted import"
-msgstr ""
-
-#: lib/teslamate_web/live/import_live/index.html.heex:169
-#, elixir-autogen, elixir-format
-msgid "Discard this interrupted import? Its completed-file checkpoints and rejection report will no longer be used. Imported TeslaMate data is kept."
 msgstr ""
 
 #: lib/teslamate_web/live/import_live/index.ex:76
@@ -808,19 +797,14 @@ msgstr ""
 msgid "Interrupted import discarded."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:130
+#: lib/teslamate_web/live/import_live/index.ex:134
 #, elixir-autogen, elixir-format
 msgid "No complete vehicle data was found in the import files."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:139
+#: lib/teslamate_web/live/import_live/index.ex:149
 #, elixir-autogen, elixir-format
 msgid "No import files were found."
-msgstr ""
-
-#: lib/teslamate_web/live/import_live/index.html.heex:116
-#, elixir-autogen, elixir-format
-msgid "Showing the first %{count} malformed rows."
 msgstr ""
 
 #: lib/teslamate_web/live/import_live/index.ex:81
@@ -828,22 +812,22 @@ msgstr ""
 msgid "The import can no longer be discarded."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:145
+#: lib/teslamate_web/live/import_live/index.ex:155
 #, elixir-autogen, elixir-format
 msgid "The import could not be started."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:134
+#: lib/teslamate_web/live/import_live/index.ex:138
 #, elixir-autogen, elixir-format
 msgid "The import files contain data for more than one vehicle."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.ex:142
+#: lib/teslamate_web/live/import_live/index.ex:152
 #, elixir-autogen, elixir-format
 msgid "The import is no longer idle. Reload and try again."
 msgstr ""
 
-#: lib/teslamate_web/live/import_live/index.html.heex:136
+#: lib/teslamate_web/live/import_live/index.html.heex:151
 #, elixir-autogen, elixir-format
 msgid "This interrupted import will resume with its saved time zone. The time zone cannot be changed while resuming this run."
 msgstr ""
@@ -859,17 +843,17 @@ msgstr ""
 msgid "VIN %{vin}"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:185
+#: lib/teslamate_web/live/settings_live/index.html.heex:213
 #, elixir-autogen, elixir-format
 msgid "Car Order"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:216
+#: lib/teslamate_web/live/settings_live/index.html.heex:244
 #, elixir-autogen, elixir-format
 msgid "Move down"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:202
+#: lib/teslamate_web/live/settings_live/index.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "Move up"
 msgstr ""
@@ -879,7 +863,7 @@ msgstr ""
 msgid "Data collection is disabled for the known vehicles, or they are no longer in your Tesla account."
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:238
+#: lib/teslamate_web/live/settings_live/index.html.heex:266
 #, elixir-autogen, elixir-format
 msgid "Fetches the vehicle list from your Tesla account once and starts logging for vehicles that are not logged yet. Running loggers are not interrupted."
 msgstr ""
@@ -905,7 +889,7 @@ msgid "No vehicle was found when TeslaMate started. Once your vehicle shows up i
 msgstr ""
 
 #: lib/teslamate_web/live/car_live/index.html.heex:41
-#: lib/teslamate_web/live/settings_live/index.html.heex:257
+#: lib/teslamate_web/live/settings_live/index.html.heex:285
 #, elixir-autogen, elixir-format
 msgid "Reload vehicles"
 msgstr ""
@@ -925,12 +909,12 @@ msgstr ""
 msgid "The Tesla API rate limit was exceeded while fetching the vehicles. Please wait a few minutes before reloading."
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:243
+#: lib/teslamate_web/live/settings_live/index.html.heex:271
 #, elixir-autogen, elixir-format
 msgid "Vehicle list"
 msgstr ""
 
-#: lib/teslamate_web/live/settings_live/index.html.heex:232
+#: lib/teslamate_web/live/settings_live/index.html.heex:260
 #, elixir-autogen, elixir-format
 msgid "Vehicles"
 msgstr ""
@@ -960,183 +944,50 @@ msgstr ""
 msgid "Sign in failed, see the logs for details"
 msgstr ""
 
-#: lib/teslamate_web/live/signin_live/index.ex:61
+#: lib/teslamate_web/live/import_live/index.ex:126
 #, elixir-autogen, elixir-format
-msgid "Your Tesla account is locked due to too many failed sign in attempts. To unlock your account, reset your password"
-msgstr "Ваш аккаунт Тесла заблоковано через дуже велику кількість невдалих спроб входу. Щоб розблокувати свій аккаунт, відновіть свій пароль"
-
-#: lib/teslamate_web/live/address_live/form.ex:137
-#, elixir-autogen, elixir-format
-msgid "Address \"%{name}\" updated"
+msgid "drive or charging session could not be stored and was removed"
 msgstr ""
 
-#: lib/teslamate_web/live/address_live/form.html.heex:140
-#, elixir-autogen, elixir-format, fuzzy
-msgid "Address Details"
-msgstr "Адреси"
-
-#: lib/teslamate_web/live/address_live/form.html.heex:47
+#: lib/teslamate_web/live/import_live/index.html.heex:131
 #, elixir-autogen, elixir-format
-msgid "Address already exists"
+msgid "Showing the first %{count} skipped rows."
 msgstr ""
 
-#: lib/teslamate_web/live/address_live/form.ex:157
+#: lib/teslamate_web/live/import_live/index.html.heex:101
 #, elixir-autogen, elixir-format
-msgid "Address saved successfully"
+msgid "Skipped %{count} row. Valid rows continued."
+msgid_plural "Skipped %{count} rows. Valid rows continued."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: lib/teslamate_web/live/import_live/index.ex:142
+#, elixir-autogen, elixir-format
+msgid "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
 msgstr ""
 
-#: lib/teslamate_web/live/address_live/form.ex:121
+#: lib/teslamate_web/live/settings_live/index.html.heex:191
 #, elixir-autogen, elixir-format
-msgid "Address updated successfully"
+msgid "Estimated from charges"
 msgstr ""
 
-#: lib/teslamate_web/live/address_live/index.ex:37
+#: lib/teslamate_web/live/settings_live/index.html.heex:178
 #, elixir-autogen, elixir-format
-msgid ""
-"Cannot delete address because it is referenced by drives or charging "
-"processes."
+msgid "The usable, not the nominal, battery capacity when new."
 msgstr ""
 
-#: lib/teslamate_web/live/address_live/form.ex:250
+#: lib/teslamate_web/live/settings_live/index.html.heex:180
 #, elixir-autogen, elixir-format
-msgid "City"
+msgid "Usable Capacity When New"
 msgstr ""
 
-#: lib/teslamate_web/live/address_live/form.ex:254
+#: lib/teslamate_web/live/import_live/index.html.heex:89
 #, elixir-autogen, elixir-format
-msgid "Country"
+msgid "this row and all following rows were not imported because TeslaMate already has data from that date on"
 msgstr ""
 
-#: lib/teslamate_web/live/address_live/form.ex:251
+#: lib/teslamate_web/live/import_live/index.html.heex:184
 #, elixir-autogen, elixir-format
-msgid "County"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:31
-#, elixir-autogen, elixir-format
-msgid "Creating address for charging location"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:28
-#, elixir-autogen, elixir-format
-msgid "Creating address for trip end point"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:25
-#, elixir-autogen, elixir-format
-msgid "Creating address for trip start point"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/index.html.heex:52
-#, elixir-autogen, elixir-format
-msgid "Delete '%{address}'?"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:256
-#, elixir-autogen, elixir-format
-msgid "Display Name"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:73
-#: lib/teslamate_web/live/address_live/form.html.heex:10
-#, elixir-autogen, elixir-format
-msgid "Edit Address"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/index.ex:48
-#, elixir-autogen, elixir-format
-msgid "Failed to delete address: %{reason}"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:174
-#, elixir-autogen, elixir-format
-msgid "Failed to save address: %{reason}"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:247
-#, elixir-autogen, elixir-format
-msgid "House Number"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:245
-#, elixir-autogen, elixir-format
-msgid "Latitude"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:36
-#, elixir-autogen, elixir-format
-msgid "Link ID: %{id}"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:246
-#, elixir-autogen, elixir-format
-msgid "Longitude"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:249
-#, elixir-autogen, elixir-format
-msgid "Neighbourhood"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:72
-#: lib/teslamate_web/live/address_live/form.html.heex:8
-#, elixir-autogen, elixir-format
-msgid "New Address"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:108
-#, elixir-autogen, elixir-format
-msgid "No recommendations, drag map to search"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:257
-#, elixir-autogen, elixir-format
-msgid "OSM ID"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:258
-#, elixir-autogen, elixir-format
-msgid "OSM Type"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:261
-#, elixir-autogen, elixir-format
-msgid "Official name from map"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:255
-#, elixir-autogen, elixir-format
-msgid "Postcode"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:92
-#, elixir-autogen, elixir-format
-msgid "Recommended Locations"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:248
-#, elixir-autogen, elixir-format
-msgid "Road"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.ex:252
-#, elixir-autogen, elixir-format, fuzzy
-msgid "State"
-msgstr "Статус"
-
-#: lib/teslamate_web/live/address_live/form.ex:253
-#, elixir-autogen, elixir-format
-msgid "State District"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:166
-#, elixir-autogen, elixir-format
-msgid "Technical Information"
-msgstr ""
-
-#: lib/teslamate_web/live/address_live/form.html.heex:50
-#, elixir-autogen, elixir-format
-msgid ""
-"This location has been saved before. Saving will update the existing "
-"address."
+msgid "Discard this interrupted import? The data it already imported is kept. A new import afterwards imports only data older than the data TeslaMate already has, which includes what this import stored. To continue this import instead, start it again with Import; if it stopped with an error, restart TeslaMate first. To start over, for example with another time zone or replaced files, restore the backup from before the import."
 msgstr ""

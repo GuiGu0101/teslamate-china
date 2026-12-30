@@ -21,6 +21,7 @@ defmodule TeslaMate.VehicleCase do
 
   def start_vehicle(name, events, opts \\ []) when length(events) > 0 do
     mock_log? = Keyword.get(opts, :log, true)
+    mock_locations? = Keyword.get(opts, :locations, true)
     last = Keyword.get(opts, :last_update, %Update{version: "9999.99.99.0 lasjas234"})
 
     log_name = :"log_#{name}"
@@ -67,6 +68,7 @@ defmodule TeslaMate.VehicleCase do
       ]
       |> Enum.filter(fn
         {:deps_log, _} -> mock_log?
+        {:deps_locations, _} -> mock_locations?
         _ -> true
       end)
 
@@ -75,6 +77,34 @@ defmodule TeslaMate.VehicleCase do
     assert_receive {SettingsMock, :subscribe_to_changes}
 
     :ok
+  end
+
+  # An API event that announces :continue? to the calling test and is served
+  # only once the test sends :continue to the API mock (:"api_<name>"). Like
+  # any API event, a function is served by calling it, at that moment.
+  def held(event) do
+    me = self()
+
+    fn ->
+      send(me, :continue?)
+
+      receive do
+        :continue when is_function(event, 0) -> event.()
+        :continue -> event
+      after
+        5_000 -> raise "No :continue after 5s"
+      end
+    end
+  end
+
+  # The addresses of a closed drive are looked up once the transaction that
+  # closed it has committed: with no DB connection checked out.
+  def assert_drive_addresses_put do
+    assert_receive {:find_address, %{latitude: _, longitude: _}, checked_out?: false}
+    assert_receive {:find_address, %{latitude: _, longitude: _}, checked_out?: false}
+
+    assert_receive {:update_drive, %TeslaMate.Log.Drive{},
+                    %{start_address_id: 1, end_address_id: 1}}
   end
 
   def online_event(ts, opts \\ []) do
@@ -107,6 +137,12 @@ defmodule TeslaMate.VehicleCase do
       vehicle_state: struct(State.VehicleState, vehicle_state),
       vehicle_config: struct(State.VehicleConfig, vehicle_config)
     }
+  end
+
+  # An asleep or offline response that carries its date, as an imported row
+  # does.
+  def dated_event(state, ts) when state in ["asleep", "offline"] and is_integer(ts) do
+    %TeslaApi.Vehicle{state: state, drive_state: %State.Drive{timestamp: ts}}
   end
 
   def drive_event(ts, shift_state, speed_mph) do

@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "12_out_of_range_numeric",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a drive in which one row carries an outside temperature of 12345.6, too large for the database: that row is rejected as invalid fields, the drive is logged without its position, and the import completes."
+}

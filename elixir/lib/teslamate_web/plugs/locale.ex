@@ -3,11 +3,12 @@ defmodule TeslaMateWeb.Plugs.Locale do
   Strict locale sources for `Localize.Plug.PutLocale`, plus the plug that
   applies the negotiated locale to Gettext and the session.
 
-  `Localize.validate_locale/1` matches at the default CLDR distance (80),
-  which never fails for a syntactically valid tag: an unrelated language
-  best-matches onto the *first* supported locale as a last resort, so
-  `Accept-Language: ru` would come back Catalan instead of falling
-  through to the default. The sources here match strictly — distance 79
+  `Localize.validate_locale/1` never fails for a syntactically valid tag:
+  with `:supported_locales` configured, an unrelated language such as
+  `ru` resolves to the default locale, so a source built on it would
+  always yield a locale and the plug would never reach the next source
+  (`?locale=ru` would override a German session, `Accept-Language: ru, de`
+  would never try `de`). The sources here match strictly — distance 79
   keeps CLDR's genuine related-language fallbacks (such as `nn` -> `nb`)
   but rejects the unrelated-language bucket — and return `nil` on no
   match, so the plug moves on to the next source and ultimately the
@@ -28,26 +29,27 @@ defmodule TeslaMateWeb.Plugs.Locale do
 
   @session_key "gettext_locale"
 
-  # One below CLDR's default matching distance (80): keeps most genuine
-  # related-language fallbacks (nn -> nb) while rejecting the bucket that
-  # scores exactly 80 — unrelated languages, but also a few true
-  # relatives (e.g. sgs -> lt); that trade-off is deliberate. Pinned as
-  # a literal so a localize upgrade cannot silently move the matching
+  # One below the score CLDR gives unrelated languages (80): keeps most
+  # genuine related-language fallbacks (nn -> nb) while rejecting the
+  # bucket that scores exactly 80 — unrelated languages, but also a few
+  # true relatives (e.g. sgs -> lt); that trade-off is deliberate.
+  # best_match/3 treats a distance the caller gives as strict whatever
+  # Localize's own default (a contract since localize 1.11). Pinned as a
+  # literal so a localize upgrade cannot silently move the matching
   # window; locale_test.exs asserts both sides of the boundary.
   @strict_distance 79
-
-  # Strictness inverts if the dep's default ever drops to the pin or
-  # below: best_match/3 only takes the strict error path while
-  # distance < default_distance.
-  if @strict_distance >= Localize.LanguageTag.default_distance() do
-    raise "@strict_distance must stay below Localize's default matching distance"
-  end
 
   # The supported CLDR ids map 1:1 onto the Gettext locale names
   # (`priv/gettext/*`); `locale_test.exs` asserts the two sets stay
   # in sync.
+  #
+  # Tag matching runs against this list rather than
+  # `Localize.supported_locales/0`, which also holds the root locale
+  # `:und`: a source may only yield a locale that has a Gettext catalog,
+  # or `call/2` cannot apply it.
+  @supported_cldr_ids Application.compile_env!(:localize, :supported_locales)
   @gettext_locales Map.new(
-                     Application.compile_env!(:localize, :supported_locales),
+                     @supported_cldr_ids,
                      &{&1, &1 |> Atom.to_string() |> String.replace("-", "_")}
                    )
   @cldr_locales Map.new(@gettext_locales, fn {cldr, gettext} -> {gettext, cldr} end)
@@ -90,21 +92,17 @@ defmodule TeslaMateWeb.Plugs.Locale do
   # Exact Gettext locale names (session values, `?locale=` from the
   # settings UI) resolve through the compile-time map without any tag
   # matching; everything else pays one strict `best_match` against the
-  # supported list.
+  # locales with a Gettext catalog.
   defp strict_match(locale) when is_binary(locale) do
     case Map.fetch(@cldr_locales, locale) do
       {:ok, cldr_id} ->
         validated(cldr_id)
 
       :error ->
-        # The score guard is not redundant: for the desired locale "und",
-        # best_match/3 bypasses the threshold and returns the first
-        # supported locale at exactly the default distance.
-        case Localize.LanguageTag.best_match(
-               locale,
-               Localize.supported_locales(),
-               @strict_distance
-             ) do
+        # best_match/3 keeps a given distance strict, the root "und"
+        # included; the score guard enforces the window here as well, so
+        # a regression in that contract cannot widen it.
+        case Localize.LanguageTag.best_match(locale, @supported_cldr_ids, @strict_distance) do
           {:ok, cldr_id, score} when score <= @strict_distance -> validated(cldr_id)
           _no_close_match -> nil
         end
@@ -130,7 +128,8 @@ defmodule TeslaMateWeb.Plugs.Locale do
   @impl Plug
   def call(conn, _options) do
     case Localize.Plug.PutLocale.get_locale(conn) do
-      %Localize.LanguageTag{cldr_locale_id: cldr_id} when is_map_key(@gettext_locales, cldr_id) ->
+      %Localize.LanguageTag{matched_locale_id: cldr_id}
+      when is_map_key(@gettext_locales, cldr_id) ->
         locale = Map.fetch!(@gettext_locales, cldr_id)
         Gettext.put_locale(TeslaMateWeb.Gettext, locale)
 

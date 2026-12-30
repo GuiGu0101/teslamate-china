@@ -99,7 +99,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "耗能:"
+                "value": "Total Energy consumed (net):"
               }
             ]
           }
@@ -130,7 +130,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -154,8 +154,7 @@
         }
       ],
       "transparent": true,
-      "type": "stat",
-      "description": ""
+      "type": "stat"
     },
     {
       "datasource": {
@@ -199,7 +198,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "驾驶时长:"
+                "value": "Total Duration:"
               }
             ]
           }
@@ -230,7 +229,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -317,7 +316,7 @@
               },
               {
                 "id": "displayName",
-                "value": "行驶距离 (km):"
+                "value": "Total Distance logged:"
               }
             ]
           }
@@ -348,7 +347,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -421,7 +420,7 @@
               },
               {
                 "id": "displayName",
-                "value": "平均能耗:"
+                "value": "Ø Consumption (net):"
               }
             ]
           },
@@ -437,7 +436,7 @@
               },
               {
                 "id": "displayName",
-                "value": "平均能耗:"
+                "value": "Ø Consumption (net):"
               }
             ]
           }
@@ -466,7 +465,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -541,7 +540,7 @@
     {
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "PC98BA2F4D77E1A42"
+        "uid": "TeslaMate"
       },
       "fieldConfig": {
         "defaults": {
@@ -580,7 +579,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "时间"
+                "value": "Date"
               },
               {
                 "id": "unit",
@@ -590,7 +589,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": true,
+                    "targetBlank": false,
                     "title": "View drive details",
                     "url": "/d/zm7wN6Zgz/drive-details?from=${__data.fields.start_date_ts.numeric}&to=${__data.fields.end_date_ts.numeric}&var-car_id=${__data.fields.car_id.numeric}&var-drive_id=${__data.fields.drive_id.numeric}"
                   }
@@ -598,7 +597,7 @@
               },
               {
                 "id": "custom.minWidth",
-                "value": 185
+                "value": 210
               }
             ]
           },
@@ -610,7 +609,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "能耗"
+                "value": "Ø Consumption (net)"
               },
               {
                 "id": "unit",
@@ -618,7 +617,27 @@
               },
               {
                 "id": "custom.minWidth",
-                "value": 95
+                "value": 165
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "consumption_kwh_mi"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ø Consumption (net)"
+              },
+              {
+                "id": "unit",
+                "value": "Wh/mi"
+              },
+              {
+                "id": "custom.minWidth",
+                "value": 165
               }
             ]
           },
@@ -630,7 +649,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "距离"
+                "value": "Distance"
               },
               {
                 "id": "unit",
@@ -654,7 +673,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "耗能"
+                "value": "Energy consumed (net)"
               },
               {
                 "id": "unit",
@@ -692,7 +711,7 @@
               },
               {
                 "id": "custom.minWidth",
-                "value": 95
+                "value": 180
               }
             ]
           },
@@ -704,25 +723,15 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "起点"
+                "value": "Start"
               },
               {
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": false,
-                    "title": "创建或修改收藏点",
+                    "targetBlank": true,
+                    "title": "Create or edit geo-fence",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.start_path}"
-                  },
-                  {
-                    "targetBlank": false,
-                    "title": "修改地址信息",
-                    "url": "${base_url:raw}/address/${__data.fields.start_address_id}/edit"
-                  },
-                  {
-                    "targetBlank": false,
-                    "title": "切换地址",
-                    "url": "${base_url:raw}/address/${__data.fields.start_path}&from=drive_start&link_id=${__data.fields.drive_id}"
                   }
                 ]
               },
@@ -740,25 +749,15 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "终点"
+                "value": "Destination"
               },
               {
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": false,
-                    "title": "创建或修改收藏点",
+                    "targetBlank": true,
+                    "title": "Create or edit geo-fence",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.end_path}"
-                  },
-                  {
-                    "targetBlank": false,
-                    "title": "修改地址信息",
-                    "url": "${base_url:raw}/address/${__data.fields.end_address_id}/edit"
-                  },
-                  {
-                    "targetBlank": false,
-                    "title": "切换地址",
-                    "url": "${base_url:raw}/address/${__data.fields.end_path}&from=drive_end&link_id=${__data.fields.drive_id}"
                   }
                 ]
               },
@@ -776,7 +775,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "气温"
+                "value": "Temp"
               },
               {
                 "id": "unit",
@@ -826,7 +825,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "时长"
+                "value": "Duration"
               },
               {
                 "id": "unit",
@@ -850,7 +849,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "效率"
+                "value": "Efficiency"
               },
               {
                 "id": "unit",
@@ -926,7 +925,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "平均时速"
+                "value": "Ø Speed"
               },
               {
                 "id": "unit",
@@ -1072,7 +1071,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "最大时速"
+                "value": "max Speed"
               },
               {
                 "id": "unit",
@@ -1230,7 +1229,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "最大功率"
+                "value": "max Power"
               },
               {
                 "id": "unit",
@@ -1239,18 +1238,6 @@
               {
                 "id": "custom.minWidth",
                 "value": 90
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "/.*_address_id$/"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom.viz",
-                "value": true
               }
             ]
           }
@@ -1266,9 +1253,11 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
-        "sortBy": []
+        "showRowNumbers": false,
+        "sortBy": [],
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1299,7 +1288,7 @@
           }
         }
       ],
-      "title": "行程",
+      "title": "Drive",
       "type": "table"
     },
     {
@@ -1312,7 +1301,7 @@
       },
       "id": 10,
       "panels": [],
-      "title": "通用信息(所有驾驶)",
+      "title": "General information (All drives)",
       "type": "row"
     },
     {
@@ -1329,10 +1318,10 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "在这里你可以检查驾驶数据是否完整，即有的驾驶数据没有结束时间。\n如果有，可以参考官方文档 <a href='https://docs.teslamate.org/docs/maintenance/manually_fixing_data' target='_blank'>手动修复数据</a>",
+        "content": "From here you can check if you have \nincomplete data of **Drives** (drives without ending date)\nIf so, you may follow the official \nguide by <a href='https://docs.teslamate.org/docs/maintenance/manually_fixing_data' target='_blank'>Manually fixing data</a>",
         "mode": "markdown"
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "type": "text"
     },
     {
@@ -1379,9 +1368,11 @@
       "options": {
         "cellHeight": "sm",
         "enablePagination": true,
-        "showHeader": true
+        "showHeader": true,
+        "showRowNumbers": false,
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1412,7 +1403,7 @@
           }
         }
       ],
-      "title": "不完整驾驶记录 🛣️",
+      "title": "Incomplete Drives 🛣️",
       "type": "table"
     }
   ],
@@ -1605,9 +1596,8 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "行程统计",
-  "uid": "Y8upc6ZRk",
-  "version": 1,
+  "title": "Drives",
   "weekStart": "",
-  "id": 1
+  "version": 1,
+  "uid": "Y8upc6ZRk"
 }

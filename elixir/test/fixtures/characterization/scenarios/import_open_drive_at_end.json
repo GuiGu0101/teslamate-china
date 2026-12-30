@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "22_open_drive_at_end",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a car that is parked online and then drives until the file ends: the import completes and closes the drive the file ends in, which takes the dates of its first and last position."
+}

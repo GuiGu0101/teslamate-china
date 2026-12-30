@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "21_state_change_row",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a car that is parked online and then falls asleep: the first asleep row ends the online state and starts the asleep state. The import completes."
+}

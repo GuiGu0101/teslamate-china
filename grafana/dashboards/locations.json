@@ -84,7 +84,7 @@
         "textMode": "value",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -184,7 +184,7 @@
         "textMode": "value",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -264,7 +264,7 @@
         "textMode": "value",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -344,7 +344,7 @@
         "textMode": "value",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -432,9 +432,10 @@
         },
         "showUnfilled": true,
         "sizing": "auto",
+        "textMode": "auto",
         "valueMode": "color"
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -527,9 +528,10 @@
         },
         "showUnfilled": true,
         "sizing": "auto",
+        "textMode": "auto",
         "valueMode": "color"
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -674,14 +676,16 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
+        "showRowNumbers": false,
         "sortBy": [
           {
             "desc": true,
             "displayName": "时间"
           }
-        ]
+        ],
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -795,7 +799,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": false,
+                    "targetBlank": true,
                     "title": "",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.path}"
                   }
@@ -936,9 +940,11 @@
       "id": 2,
       "options": {
         "cellHeight": "sm",
-        "showHeader": true
+        "showHeader": true,
+        "showRowNumbers": false,
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1060,7 +1066,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": false,
+                    "targetBlank": true,
                     "title": "",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.id.numeric:raw}/edit"
                   }
@@ -1097,9 +1103,11 @@
       "id": 6,
       "options": {
         "cellHeight": "sm",
-        "showHeader": true
+        "showHeader": true,
+        "showRowNumbers": false,
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {

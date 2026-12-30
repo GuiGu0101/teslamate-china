@@ -19,7 +19,9 @@ defmodule TeslaMate.Import.Rejection do
         :nonexistent_local_time,
         :invalid_timezone,
         :column_count_mismatch,
-        :vehicle_conflict
+        :vehicle_conflict,
+        :unstorable_session,
+        :date_limit_reached
       ]
 
     field :fields, {:array, :string}, default: []

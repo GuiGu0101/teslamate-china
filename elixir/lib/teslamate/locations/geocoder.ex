@@ -6,10 +6,39 @@ defmodule TeslaMate.Locations.Geocoder do
   # AMap (高德) is used when an API key is configured via :amap_web_api;
   # otherwise Nominatim is used.
 
+  @default_host "https://nominatim.openstreetmap.org"
+
+  @doc """
+  The Nominatim server addresses are looked up on: `NOMINATIM_API_HOST`, or the public
+  server of OpenStreetMap when it is unset or empty.
+
+  Raises an `ArgumentError` naming the variable when the value is not an `http` or
+  `https` URL with a host, so a wrong value stops TeslaMate with a readable message.
+  """
+  def host do
+    case System.get_env("NOMINATIM_API_HOST", "") |> String.trim() do
+      "" -> @default_host
+      value -> validate_host!(value)
+    end
+  end
+
+  defp validate_host!(value) do
+    uri = URI.parse(value)
+
+    if uri.scheme in ["http", "https"] and is_binary(uri.host) and uri.host != "" do
+      String.trim_trailing(value, "/")
+    else
+      raise ArgumentError,
+            "NOMINATIM_API_HOST=#{inspect(value)} is not a valid URL: expected http:// or " <>
+              "https:// followed by a host, e.g. http://nominatim:8080. Leave it unset to use " <>
+              @default_host
+    end
+  end
+
   defp client do
     Tesla.client(
       [
-        {Tesla.Middleware.BaseUrl, "https://nominatim.openstreetmap.org"},
+        {Tesla.Middleware.BaseUrl, host()},
         {Tesla.Middleware.Headers, [{"user-agent", "TeslaMate/#{TeslaMate.Version.version()}"}]},
         Tesla.Middleware.JSON,
         {Tesla.Middleware.Logger, debug: true, level: &log_level/1}
@@ -33,6 +62,10 @@ defmodule TeslaMate.Locations.Geocoder do
   defp amap_config, do: Application.get_env(:teslamate, :amap_web_api)
 
   defp get(client, url, opts), do: Tesla.get(client, url, opts)
+
+  # Spaces the requests, see Nominatim's usage policy
+  def now, do: System.monotonic_time(:millisecond)
+  def pause(ms), do: Process.sleep(ms)
 
   def reverse_lookup(lat, lon, lang \\ "en") do
     case amap_config()[:api_key] do
@@ -252,16 +285,7 @@ defmodule TeslaMate.Locations.Geocoder do
   ]
 
   defp into_address(%{"error" => "Unable to geocode"} = raw) do
-    unknown_address = %{
-      display_name: "Unknown",
-      osm_type: "unknown",
-      osm_id: "0",
-      latitude: 0.0,
-      longitude: 0.0,
-      raw: raw
-    }
-
-    {:ok, unknown_address}
+    {:ok, unknown_address(raw)}
   end
 
   defp into_address(%{"error" => reason}) do
@@ -308,6 +332,18 @@ defmodule TeslaMate.Locations.Geocoder do
     end
   end
 
+  # A server that holds only an extract (one country, say) answers a point
+  # outside it with the country alone, without osm_id and osm_type. Without
+  # them the result cannot be stored as an address, so it counts as unknown.
+  defp into_address(%{"osm_id" => id, "osm_type" => type} = raw)
+       when is_nil(id) or is_nil(type) do
+    {:ok, unknown_address(raw)}
+  end
+
+  defp into_address(raw) when not is_map_key(raw, "osm_id") or not is_map_key(raw, "osm_type") do
+    {:ok, unknown_address(raw)}
+  end
+
   defp into_address(raw) do
     address = %{
       display_name: Map.get(raw, "display_name"),
@@ -333,17 +369,19 @@ defmodule TeslaMate.Locations.Geocoder do
     {:ok, address}
   end
 
-  defp address_list(%{"error" => "Unable to geocode"} = raw) do
-    unknown_address = %{
+  defp unknown_address(raw) do
+    %{
       display_name: "Unknown",
       osm_type: "unknown",
-      osm_id: "0",
+      osm_id: 0,
       latitude: 0.0,
       longitude: 0.0,
       raw: raw
     }
+  end
 
-    {:ok, unknown_address}
+  defp address_list(%{"error" => "Unable to geocode"} = raw) do
+    {:ok, unknown_address(raw)}
   end
 
   defp address_list(%{"error" => reason}) do
@@ -389,7 +427,7 @@ defmodule TeslaMate.Locations.Geocoder do
     end
   end
 
-  defp get_first(nil, _aliases), do: nil
+  defp get_first(nil, _labels), do: nil
   defp get_first(_address, []), do: nil
 
   defp get_first(address, [key | aliases]) do

@@ -31,8 +31,11 @@ defmodule TeslaMate.LogChargingTest do
       end)
 
     attrs = Keyword.get(opts, :attrs, @valid_pos_attrs)
+    # The first charge's date, read as UTC, as Charge.changeset/2 casts it.
+    [{first_date, _, _, _, _, _, _, _} | _] = charges
+    start_date = first_date |> NaiveDateTime.from_iso8601!() |> DateTime.from_naive!("Etc/UTC")
 
-    {:ok, cproc} = Log.start_charging_process(car, attrs)
+    {:ok, cproc} = Log.start_charging_process(car, attrs, start_date)
 
     for {date, added, power, range, phases, current, voltage, fc_type} <- charges do
       {:ok, %Charge{}} =
@@ -51,11 +54,16 @@ defmodule TeslaMate.LogChargingTest do
     {:ok, %ChargingProcess{}} = Log.complete_charging_process(cproc)
   end
 
-  describe "start_charging_process/2" do
+  describe "start_charging_process/4" do
     test "with valid data creates a position" do
       car = car_fixture()
+      {:ok, address} = Locations.find_address(@valid_pos_attrs)
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date,
+                 address_id: address.id
+               )
+
       assert cproc.car_id == car.id
       assert cproc.position.latitude == Decimal.new("0.000000")
       assert cproc.position.longitude == Decimal.new("0.000000")
@@ -65,9 +73,25 @@ defmodule TeslaMate.LogChargingTest do
       assert cproc.address.osm_id == 103_619_766
     end
 
+    test "dates the open charging process with its first charge, not with the time it is created" do
+      car = car_fixture()
+      position = %{date: ~U[2019-04-05 16:01:00Z], latitude: 0.0, longitude: 0.0}
+      charge = %{@valid_attrs | date: ~U[2019-04-05 16:01:27Z]}
+
+      assert {:ok, %ChargingProcess{id: id} = cproc} =
+               Log.start_charging_process(car, position, charge.date)
+
+      assert {:ok, %Charge{}} = Log.insert_charge(cproc, charge)
+
+      assert %ChargingProcess{start_date: start_date, end_date: nil} =
+               Repo.get!(ChargingProcess, id)
+
+      assert DateTime.compare(start_date, charge.date) == :eq
+    end
+
     test "with invalid data returns error changeset" do
       assert {:error, %Ecto.Changeset{} = changeset} =
-               Log.start_charging_process(%Car{}, %{latitude: 0, longitude: 0})
+               Log.start_charging_process(%Car{}, %{latitude: 0, longitude: 0}, @valid_attrs.date)
 
       assert errors_on(changeset) == %{
                car_id: ["can't be blank"],
@@ -78,50 +102,50 @@ defmodule TeslaMate.LogChargingTest do
              }
     end
 
-    @tag :capture_log
-    test "leaves address blank if resolving failed" do
+    # Given a stored position of the car, the charging process references it
+    # and stores no position of its own.
+    test "references a stored position of the car instead of storing another one" do
       car = car_fixture()
 
-      assert {:ok, cproc} =
-               Log.start_charging_process(car, %{
-                 date: DateTime.utc_now(),
-                 latitude: 99.9,
-                 longitude: 99.9
-               })
+      {:ok, %Locations.GeoFence{id: geofence_id}} =
+        Locations.create_geofence(%{name: "home", latitude: 0.0, longitude: 0.0, radius: 50})
 
-      assert cproc.car_id == car.id
-      assert cproc.position.latitude == Decimal.new("99.900000")
-      assert cproc.position.longitude == Decimal.new("99.900000")
-      assert cproc.address_id == nil
-      assert cproc.address == nil
+      {:ok, %Position{id: position_id} = position} = Log.insert_position(car, @valid_pos_attrs)
+
+      assert {:ok, %ChargingProcess{} = cproc} =
+               Log.start_charging_process(car, position, @valid_attrs.date)
+
+      assert %ChargingProcess{
+               position_id: ^position_id,
+               position: %Position{id: ^position_id},
+               geofence_id: ^geofence_id
+             } = cproc
+
+      assert [%Position{id: ^position_id}] = Repo.all(Position)
     end
 
-    test "saves dummy address if geocoding failed" do
+    test "refuses a stored position of another car" do
+      car = car_fixture()
+      other_car = car_fixture(%{eid: 43, vid: 43, vin: "yyyyy"})
+      {:ok, position} = Log.insert_position(other_car, @valid_pos_attrs)
+
+      assert_raise FunctionClauseError, fn ->
+        Log.start_charging_process(car, position, @valid_attrs.date)
+      end
+
+      assert Repo.all(ChargingProcess) == []
+    end
+
+    test "leaves address blank without an address" do
       car = car_fixture()
 
       assert {:ok, cproc} =
-               Log.start_charging_process(car, %{
-                 date: DateTime.utc_now(),
-                 latitude: -99.9,
-                 longitude: -99.9
-               })
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert cproc.car_id == car.id
-      assert cproc.position.latitude == Decimal.new("-99.900000")
-      assert cproc.position.longitude == Decimal.new("-99.900000")
-      assert not is_nil(cproc.address_id)
-
-      assert %Locations.Address{
-               osm_id: 0,
-               osm_type: "unknown",
-               display_name: "Unknown",
-               latitude: latitude,
-               longitude: longitude,
-               raw: %{"error" => "Unable to geocode"}
-             } = cproc.address
-
-      assert latitude == Decimal.new("0.000000")
-      assert longitude == Decimal.new("0.000000")
+      assert cproc.address_id == nil
+      assert cproc.address == nil
+      assert Repo.all(Locations.Address) == []
     end
   end
 
@@ -129,7 +153,9 @@ defmodule TeslaMate.LogChargingTest do
     test "with valid data creates a position" do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
+
       assert {:ok, %Charge{} = charge} = Log.insert_charge(cproc, @valid_attrs)
 
       assert charge.charging_process_id == cproc.id
@@ -146,7 +172,8 @@ defmodule TeslaMate.LogChargingTest do
     test "does not invent a phase count when charger_phases is missing" do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert {:ok, %Charge{} = charge} =
                Log.insert_charge(cproc, Map.delete(@valid_attrs, :charger_phases))
@@ -157,7 +184,8 @@ defmodule TeslaMate.LogChargingTest do
     test "with invalid data returns error changeset" do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert {:error, %Ecto.Changeset{} = changeset} =
                Log.insert_charge(cproc, %{charger_phases: 0})
@@ -175,7 +203,9 @@ defmodule TeslaMate.LogChargingTest do
   describe "complete_charging_process/1" do
     test "aggregates charging data" do
       car = car_fixture()
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, ~U[2019-04-05 16:01:27Z])
 
       charges = [
         %{
@@ -259,7 +289,8 @@ defmodule TeslaMate.LogChargingTest do
     test "closes charging process with zero charges " do
       car = car_fixture()
 
-      assert {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      assert {:ok, cproc} =
+               Log.start_charging_process(car, @valid_pos_attrs, @valid_attrs.date)
 
       assert {:ok, %ChargingProcess{} = cproc} = Log.complete_charging_process(cproc)
       assert %DateTime{} = cproc.start_date
@@ -408,11 +439,11 @@ defmodule TeslaMate.LogChargingTest do
                geofence_fixture(%{latitude: 50.1121, longitude: 11.597, radius: 50})
 
       {:ok, cproc} =
-        Log.start_charging_process(car, %{
-          date: DateTime.utc_now(),
-          latitude: 50.112198,
-          longitude: 11.597669
-        })
+        Log.start_charging_process(
+          car,
+          %{date: DateTime.utc_now(), latitude: 50.112198, longitude: 11.597669},
+          ~U[2019-04-05 16:01:27Z]
+        )
 
       for c <- charges, do: {:ok, %Charge{}} = Log.insert_charge(cproc, c)
 
@@ -774,7 +805,8 @@ defmodule TeslaMate.LogChargingTest do
 
       {_, nil} = Repo.insert_all(ChargingProcess, data)
 
-      {:ok, cproc} = Log.start_charging_process(car, @valid_pos_attrs)
+      {:ok, cproc} =
+        Log.start_charging_process(car, @valid_pos_attrs, ~U[2019-04-05 16:01:27Z])
 
       charges = [
         %{
@@ -959,6 +991,136 @@ defmodule TeslaMate.LogChargingTest do
 
       assert {:ok, cproc} = log_charging_process(charges)
       assert cproc.charge_energy_used == Decimal.new("2.22")
+    end
+
+    test "calculates the energy used when the charger switches between single and three phases" do
+      # a charger that follows solar surplus charges single-phase at 32 A, then
+      # switches to three phases at 16 A, which the vehicle reports as 2 phases;
+      # each part must be integrated with its own phase count (1, then 3).
+      # Each row covers the minute before it, so the first row adds nothing:
+      # 29 min x 7.68 kW + 30 min x 11.52 kW = 9.47 kWh; one phase count of 2
+      # for the whole session gives 29 min x 15.36 kW + 30 min x 7.68 kW = 11.26 kWh
+      charges =
+        for i <- 0..59 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          if i < 30,
+            do: {date, i / 10, 8, 250.0, 1, 32, 240, nil},
+            else: {date, i / 10, 12, 250.0, 2, 16, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("9.47")
+    end
+
+    test "keeps genuine two-phase rows at two phases when the charger switches phases" do
+      # rows reported as 2 phases go through the same detection as before: here
+      # the measured ratio is about 2 (7 kW / (16 A x 230 V)), so they stay at
+      # 2 phases and are not forced to 3:
+      # 29 min x 3.68 kW + 30 min x 7.36 kW = 5.46 kWh
+      charges =
+        for i <- 0..59 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          if i < 30,
+            do: {date, i / 10, 4, 250.0, 1, 16, 230, nil},
+            else: {date, i / 10, 7, 250.0, 2, 16, 230, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("5.46")
+    end
+
+    test "falls back to charger_power only for the part of a phase switch that is too short" do
+      # the three-phase part has too few rows to determine its phase count, so
+      # only those rows use charger_power; the single-phase part keeps 1 phase:
+      # 29 min x 7.68 kW + 10 min x 12 kW = 5.71 kWh
+      charges =
+        for i <- 0..39 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          if i < 30,
+            do: {date, i / 10, 8, 250.0, 1, 32, 240, nil},
+            else: {date, i / 10, 12, 250.0, 2, 16, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("5.71")
+    end
+
+    test "keeps detecting over all rows when a single reported value comes with rows without it" do
+      # 5 rows without charger_phases, then 15 single-phase rows at 32 A: only one
+      # value is reported, so detection runs over all 20 rows as before and finds
+      # 1 phase, although the 15 single-phase rows alone would not reach the
+      # threshold. Rows without charger_phases use charger_power:
+      # 4 min x 8 kW + 15 min x 7.68 kW = 2.45 kWh
+      charges =
+        for i <- 0..19 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+          phases = if i < 5, do: nil, else: 1
+          {date, i / 10, 8, 250.0, phases, 32, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("2.45")
+    end
+
+    test "detects per reported value when a single stray row reports another phase count" do
+      # the session above with its last row reported as 2 phases: two distinct
+      # values switch to detection per reported value, where neither the 14-row
+      # single-phase group nor the 1-row group reaches the threshold, so every
+      # row uses charger_power: 19 min x 8 kW = 2.53 kWh (detection over all
+      # rows would give 2.45 kWh)
+      charges =
+        for i <- 0..19 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          phases =
+            cond do
+              i < 5 -> nil
+              i < 19 -> 1
+              true -> 2
+            end
+
+          {date, i / 10, 8, 250.0, phases, 32, 240, nil}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("2.53")
+    end
+
+    test "uses charger_power for rows without charger_phases inside a phase switch" do
+      # 20 single-phase rows at 32 A, 5 rows without charger_phases while the
+      # charger switches, then 20 rows at 16 A reported as 2 phases (detected as
+      # 3); the rows without charger_phases are not part of either group and use
+      # charger_power:
+      # 19 min x 7.68 kW + 5 min x 12 kW + 20 min x 11.52 kW = 7.27 kWh
+      charges =
+        for i <- 0..44 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+
+          cond do
+            i < 20 -> {date, i / 10, 8, 250.0, 1, 32, 240, nil}
+            i < 25 -> {date, i / 10, 12, 250.0, nil, 16, 240, nil}
+            true -> {date, i / 10, 12, 250.0, 2, 16, 240, nil}
+          end
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("7.27")
+    end
+
+    test "uses charger_power for a DC session without any phase values" do
+      # no row reports charger_phases, so no phase count is determined and every
+      # row uses charger_power: 19 min x 50 kW = 15.83 kWh
+      charges =
+        for i <- 0..19 do
+          date = DateTime.add(~U[2023-05-01 10:00:00Z], i * 60) |> DateTime.to_iso8601()
+          {date, i / 2, 50, 250.0, nil, 0, 1, "Tesla"}
+        end
+
+      assert {:ok, cproc} = log_charging_process(charges)
+      assert cproc.charge_energy_used == Decimal.new("15.83")
     end
 
     test "handles rows with battery-side current readings" do

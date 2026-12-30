@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "18_invalid_utf8_in_wheel_type",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a car whose wheel type is not valid UTF-8 in every row: every row is rejected as invalid fields, no car is created, and the import ends in the error vehicle_data_incomplete."
+}

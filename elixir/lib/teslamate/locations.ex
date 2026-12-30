@@ -11,7 +11,7 @@ defmodule TeslaMate.Locations do
   alias __MODULE__.{Address, Geocoder, GeoFence}
   alias TeslaMate.Log.{Drive, ChargingProcess}
   alias TeslaMate.Settings.GlobalSettings
-  alias TeslaMate.{Repo, Settings}
+  alias TeslaMate.{Mutex, Repo, Settings}
 
   ## Address
 
@@ -35,7 +35,7 @@ defmodule TeslaMate.Locations do
   def find_address(%{latitude: lat, longitude: lng}) do
     %GlobalSettings{language: lang} = Settings.get_global_settings!()
 
-    case @geocoder.reverse_lookup(lat, lng, lang) do
+    case nominatim(fn -> @geocoder.reverse_lookup(lat, lng, lang) end) do
       {:ok, %{osm_id: id, osm_type: type} = attrs} ->
         case Repo.get_by(Address, osm_id: id, osm_type: type) do
           %Address{} = address -> {:ok, address}
@@ -51,6 +51,129 @@ defmodule TeslaMate.Locations do
     Address
     |> order_by([a], fragment("? DESC", a.id))
     |> Repo.all()
+  end
+
+
+  # Nominatim's usage policy allows one request per second, for the whole app:
+  # every request runs under this mutex, which spaces them for all processes.
+  @nominatim __MODULE__.Nominatim
+  @nominatim_interval 1500
+
+  @doc """
+  The options of the mutex that every request to Nominatim runs under. Start
+  it before anything that looks up addresses.
+  """
+  def nominatim_mutex do
+    [
+      name: @nominatim,
+      interval: @nominatim_interval,
+      clock: Function.capture(@geocoder, :now, 0),
+      pause: Function.capture(@geocoder, :pause, 1)
+    ]
+  end
+
+  defp nominatim(fun), do: Mutex.run(@nominatim, fun)
+
+  @localized_fields [
+    :city,
+    :country,
+    :county,
+    :display_name,
+    :neighbourhood,
+    :state,
+    :state_district
+  ]
+
+  @doc """
+  Fetches all addresses from Nominatim in the language `lang`, without writing
+  anything. Pass the result to `update_addresses/1`.
+
+  This takes a while with many addresses: requests are paced to Nominatim's
+  usage policy. So call it outside of a transaction, which would hold a
+  database connection that long.
+
+  An address that Nominatim now reports as a different place is skipped.
+  """
+  def fetch_localized_addresses(lang) do
+    chunks =
+      Address
+      |> Repo.all()
+      |> Enum.chunk_every(50)
+
+    with {:ok, localized} <- collect(chunks, &fetch_localized_chunk(&1, lang)) do
+      {:ok, Enum.concat(localized)}
+    end
+  end
+
+  defp fetch_localized_chunk(addresses, lang) do
+    with {:ok, attrs} <- nominatim(fn -> @geocoder.details(addresses, lang) end) do
+      addresses
+      |> merge_addresses(attrs)
+      |> collect(&localize(&1, lang))
+    end
+  end
+
+  defp localize({%Address{osm_type: "unknown"}, _attrs}, _lang) do
+    :skip
+  end
+
+  defp localize({%Address{} = address, attrs}, _lang) when is_map(attrs) do
+    {:ok, {address, Map.take(attrs, @localized_fields)}}
+  end
+
+  # The lookup did not return the address
+  defp localize({%Address{osm_id: id, osm_type: type} = address, nil}, lang) do
+    case nominatim(fn -> @geocoder.reverse_lookup(address.latitude, address.longitude, lang) end) do
+      {:ok, %{osm_id: ^id, osm_type: ^type} = attrs} ->
+        {:ok, {address, Map.take(attrs, @localized_fields)}}
+
+      {:ok, attrs} ->
+        Logger.warning("""
+        Address does not match! Skipping …
+
+          osm_id: #{id} -> #{attrs[:osm_id]}
+          osm_type: #{type} -> #{attrs[:osm_type]}
+
+        """)
+
+        :skip
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  @doc """
+  Writes the addresses fetched by `fetch_localized_addresses/1`.
+
+  Writes only the fields that differ from the addresses as fetched, so no
+  other refresh of the addresses may run in between. Stops at the first
+  failure, so run it inside a transaction to write all of them or none.
+  """
+  def update_addresses(localized) do
+    with {:ok, _addresses} <-
+           collect(localized, fn {%Address{} = address, attrs} ->
+             update_address(address, attrs)
+           end) do
+      :ok
+    end
+  end
+
+  # Applies `fun` to each element in order and collects the results until the
+  # first error. A `:skip` adds nothing.
+  defp collect(enumerable, fun) do
+    enumerable
+    |> Enum.reduce_while({:ok, []}, fn element, {:ok, acc} ->
+      case fun.(element) do
+        {:ok, result} -> {:cont, {:ok, [result | acc]}}
+        :skip -> {:cont, {:ok, acc}}
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
+    |> case do
+      {:ok, results} -> {:ok, Enum.reverse(results)}
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   def get_address!(id) do

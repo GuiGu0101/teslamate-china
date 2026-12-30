@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "14_vehicle_id_beyond_bigint",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import whose first row carries a vehicle id one beyond the largest the database can store: that row is rejected as invalid fields, the car is created from the next row, the drive that follows is logged, and the import completes."
+}

@@ -10,6 +10,7 @@
         "req_not_unlocked": false,
         "suspend_after_idle_min": 100000,
         "suspend_min": 100000,
+        "usable_kwh_new": null,
         "use_streaming_api": false
       }
     ],
@@ -266,6 +267,7 @@
     "teslamate/cars/$car/update_version": [""],
     "teslamate/cars/$car/usable_battery_level": ["79"],
     "teslamate/cars/$car/version": ["2026.20.1"],
+    "teslamate/cars/$car/vin": ["5YJ3E1EA1KF000001"],
     "teslamate/cars/$car/wheel_type": ["Pinwheel18"],
     "teslamate/cars/$car/windows_open": [""]
   }

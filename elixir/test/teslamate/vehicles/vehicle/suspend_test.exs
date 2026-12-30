@@ -406,13 +406,14 @@ defmodule TeslaMate.Vehicles.Vehicle.SuspendTest do
     assert_receive {:insert_position, ^car, %{}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
 
+    assert_receive {:find_address, %{latitude: +0.0, longitude: +0.0}, checked_out?: false}
+
     assert_receive {:start_charging_process, ^car, %{latitude: +0.0, longitude: +0.0},
-                    [lookup_address: true]}
+                    charge_start, [address_id: 1]}
 
     assert_receive {:"$websockex_cast", :disconnect}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :charging}}}
-    assert_receive {:insert_position, ^car, %{}}
-    assert_receive {:insert_charge, charge_id, %{date: _, charge_energy_added: 0.1}}
+    assert_receive {:insert_charge, charge_id, %{date: ^charge_start, charge_energy_added: 0.1}}
     assert_receive {:insert_charge, ^charge_id, %{date: _, charge_energy_added: 0.2}}
     assert_receive {:complete_charging_process, ^charge_id}
 
@@ -460,10 +461,12 @@ defmodule TeslaMate.Vehicles.Vehicle.SuspendTest do
     assert_receive {:insert_position, ^car, %{}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :online}}}
 
-    assert_receive {:start_charging_process, ^car, %{latitude: +0.0, longitude: +0.0},
-                    [lookup_address: true]}
+    assert_receive {:find_address, %{latitude: +0.0, longitude: +0.0}, checked_out?: false}
 
-    assert_receive {:insert_charge, cproc_0, %{date: _, charge_energy_added: 0.1}}
+    assert_receive {:start_charging_process, ^car, %{latitude: +0.0, longitude: +0.0},
+                    charge_start, [address_id: 1]}
+
+    assert_receive {:insert_charge, cproc_0, %{date: ^charge_start, charge_energy_added: 0.1}}
     assert_receive {:pubsub, {:broadcast, _, _, %Summary{state: :charging}}}
 
     assert_receive {:insert_charge, ^cproc_0, %{date: _, charge_energy_added: 0.15}}

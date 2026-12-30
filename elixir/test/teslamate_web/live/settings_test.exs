@@ -175,14 +175,73 @@ defmodule TeslaMateWeb.SettingsLiveTest do
 
       render_change(view, :change, %{global_settings: %{language: "de"}})
 
-      TestHelper.eventually(fn ->
-        assert [{"option", [{"selected", ""}, {"value", "de"}], ["German"]}] =
-                 render(view)
-                 |> Floki.parse_document!()
-                 |> Floki.find("#global_settings_language option[selected]")
+      assert [{"option", [{"selected", ""}, {"value", "de"}], ["German"]}] =
+               render_async(view)
+               |> Floki.parse_document!()
+               |> Floki.find("#global_settings_language option[selected]")
 
-        assert %Address{country: "de"} = Repo.get(Address, address_id)
-      end)
+      assert %Address{country: "de"} = Repo.get(Address, address_id)
+    end
+
+    test "keeps other settings changed while the language changes", %{conn: conn} do
+      # holds the language change back until the other change is saved
+      test = self()
+
+      running =
+        Task.async(fn ->
+          TeslaMate.Mutex.run(Settings.language_change_mutex(), fn ->
+            send(test, :running)
+            receive do: (:done -> :ok)
+          end)
+        end)
+
+      assert_receive :running
+
+      assert {:ok, view, _html} = live(conn, "/settings")
+
+      render_change(view, :change, %{global_settings: %{language: "de"}})
+      render_change(view, :change, %{global_settings: %{unit_of_length: "mi"}})
+
+      send(running.pid, :done)
+      assert :ok = Task.await(running)
+
+      html = render_async(view)
+
+      assert [{"option", [{"selected", ""}, {"value", "de"}], ["German"]}] =
+               html
+               |> Floki.parse_document!()
+               |> Floki.find("#global_settings_language option[selected]")
+
+      assert [{"option", [{"selected", ""}, {"value", "mi"}], ["mi"]}] =
+               html
+               |> Floki.parse_document!()
+               |> Floki.find("#global_settings_unit_of_length option[selected]")
+
+      assert %Settings.GlobalSettings{language: "de", unit_of_length: :mi} =
+               Settings.get_global_settings!()
+    end
+
+    test "changes other settings without refreshing the addresses", %{conn: conn} do
+      {:ok, %Address{id: address_id}} =
+        Locations.create_address(%{
+          display_name: "foo",
+          name: "bar",
+          latitude: 0,
+          longitude: 0,
+          osm_id: 0,
+          osm_type: "way",
+          raw: %{}
+        })
+
+      assert {:ok, view, _html} = live(conn, "/settings")
+
+      # the form sends the unchanged language along
+      html =
+        render_change(view, :change, %{global_settings: %{language: "en", unit_of_length: "mi"}})
+
+      assert [] = html |> Floki.parse_document!() |> Floki.find(".select.is-loading")
+      assert %Settings.GlobalSettings{unit_of_length: :mi} = Settings.get_global_settings!()
+      assert %Address{country: nil} = Repo.get(Address, address_id)
     end
 
     @tag :capture_log
@@ -207,31 +266,139 @@ defmodule TeslaMateWeb.SettingsLiveTest do
 
       render_change(view, :change, %{global_settings: %{language: "de"}})
 
-      TestHelper.eventually(fn ->
-        html = render(view)
+      html = render_async(view)
 
-        assert "There was a problem retrieving data from OpenStreetMap. Please try again later." =
-                 html
-                 |> Floki.parse_document!()
-                 |> Floki.find("form .field-body")
-                 |> Floki.find("p.help")
-                 |> Floki.text()
+      assert "There was a problem retrieving data from OpenStreetMap. Please try again later." =
+               html
+               |> Floki.parse_document!()
+               |> Floki.find("form .field-body")
+               |> Floki.find("p.help")
+               |> Floki.text()
 
-        assert [{"option", [{"selected", ""}, {"value", "en"}], ["English"]}] =
-                 html
-                 |> Floki.parse_document!()
-                 |> Floki.find("#global_settings_language option[selected]")
+      assert [{"option", [{"selected", ""}, {"value", "en"}], ["English"]}] =
+               html
+               |> Floki.parse_document!()
+               |> Floki.find("#global_settings_language option[selected]")
 
-        assert %Address{
-                 display_name: "error",
-                 name: "bar",
-                 latitude: decimal("0.000000"),
-                 longitude: decimal("0.000000"),
-                 osm_id: 0,
-                 osm_type: "way",
-                 raw: %{}
-               } = Repo.get(Address, address_id)
-      end)
+      assert %Address{
+               display_name: "error",
+               name: "bar",
+               latitude: decimal("0.000000"),
+               longitude: decimal("0.000000"),
+               osm_id: 0,
+               osm_type: "way",
+               raw: %{}
+             } = Repo.get(Address, address_id)
+    end
+
+    @tag :capture_log
+    test "clears the error when the language changes again", %{conn: conn} do
+      {:ok, %Address{id: address_id} = address} =
+        Locations.create_address(%{
+          display_name: "error",
+          name: "bar",
+          latitude: 0,
+          longitude: 0,
+          osm_id: 0,
+          osm_type: "way",
+          raw: %{}
+        })
+
+      assert {:ok, view, _html} = live(conn, "/settings")
+
+      render_change(view, :change, %{global_settings: %{language: "de"}})
+
+      assert "There was a problem retrieving data from OpenStreetMap. Please try again later." =
+               view |> render_async() |> refresh_error()
+
+      # OpenStreetMap answers again
+      {:ok, _} = Locations.update_address(address, %{display_name: "foo"})
+
+      render_change(view, :change, %{global_settings: %{language: "de"}})
+      html = render_async(view)
+
+      assert "" = refresh_error(html)
+
+      assert [{"option", [{"selected", ""}, {"value", "de"}], ["German"]}] =
+               html
+               |> Floki.parse_document!()
+               |> Floki.find("#global_settings_language option[selected]")
+
+      assert %Settings.GlobalSettings{language: "de"} = Settings.get_global_settings!()
+      assert %Address{country: "de"} = Repo.get(Address, address_id)
+    end
+
+    @tag :capture_log
+    test "keeps the error when other settings change", %{conn: conn} do
+      {:ok, %Address{}} =
+        Locations.create_address(%{
+          display_name: "error",
+          name: "bar",
+          latitude: 0,
+          longitude: 0,
+          osm_id: 0,
+          osm_type: "way",
+          raw: %{}
+        })
+
+      assert {:ok, view, _html} = live(conn, "/settings")
+
+      render_change(view, :change, %{global_settings: %{language: "de"}})
+      render_async(view)
+
+      html =
+        render_change(view, :change, %{global_settings: %{language: "en", unit_of_length: "mi"}})
+
+      assert "There was a problem retrieving data from OpenStreetMap. Please try again later." =
+               refresh_error(html)
+
+      assert %Settings.GlobalSettings{language: "en", unit_of_length: :mi} =
+               Settings.get_global_settings!()
+    end
+
+    defp refresh_error(html) do
+      html
+      |> Floki.parse_document!()
+      |> Floki.find("form .field-body")
+      |> Floki.find("p.help")
+      |> Floki.text()
+    end
+
+    @tag :capture_log
+    test "shows an error if changing the language crashes", %{conn: conn} do
+      {:ok, %Address{id: address_id} = address} =
+        Locations.create_address(%{
+          display_name: "crash",
+          name: "bar",
+          latitude: 0,
+          longitude: 0,
+          osm_id: 0,
+          osm_type: "way",
+          raw: %{}
+        })
+
+      assert {:ok, view, _html} = live(conn, "/settings")
+
+      render_change(view, :change, %{global_settings: %{language: "de"}})
+
+      html = render_async(view)
+
+      assert "An error occurred" =
+               html
+               |> Floki.parse_document!()
+               |> Floki.find("form .field-body")
+               |> Floki.find("p.help")
+               |> Floki.text()
+
+      assert [{"option", [{"selected", ""}, {"value", "en"}], ["English"]}] =
+               html
+               |> Floki.parse_document!()
+               |> Floki.find("#global_settings_language option[selected]")
+
+      assert [] = html |> Floki.parse_document!() |> Floki.find(".select.is-loading")
+
+      assert %Settings.GlobalSettings{language: "en"} = Settings.get_global_settings!()
+      assert Repo.get(Address, address_id).country == address.country
     end
 
     test "adds a query param when changing the UI language", %{conn: conn} do
@@ -520,6 +687,43 @@ defmodule TeslaMateWeb.SettingsLiveTest do
       assert settings.use_streaming_api == true
     end
 
+    test "stores the usable capacity when new per car", %{conn: conn} do
+      car = car_fixture(settings: %{})
+
+      assert {:ok, view, _html} = live(conn, "/settings")
+
+      assert ["75.56"] =
+               render_change(view, :change, %{
+                 "car_settings_#{car.id}" => %{usable_kwh_new: "75.555"}
+               })
+               |> Floki.parse_document!()
+               |> Floki.find("#car_settings_#{car.id}_usable_kwh_new")
+               |> Floki.attribute("value")
+
+      assert [settings] = Settings.get_car_settings()
+      assert settings.usable_kwh_new == decimal("75.56")
+
+      for {kwh, error} <- [
+            {"-1", "must be greater than 0"},
+            {"0.001", "must be greater than 0"},
+            {"999.995", "must be less than 1000"}
+          ] do
+        html =
+          render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: kwh}})
+          |> Floki.parse_document!()
+
+        assert html |> Floki.find(".help.is-danger") |> Floki.text() =~ error
+      end
+
+      assert [settings] = Settings.get_car_settings()
+      assert settings.usable_kwh_new == decimal("75.56")
+
+      render_change(view, :change, %{"car_settings_#{car.id}" => %{usable_kwh_new: ""}})
+
+      assert [settings] = Settings.get_car_settings()
+      assert settings.usable_kwh_new == nil
+    end
+
     test "changes between cars", %{conn: conn} do
       one = car_fixture(id: 10001, name: "one", eid: 10001, vid: 1001, vin: "10001")
       two = car_fixture(id: 10002, name: "two", eid: 10002, vid: 1002, vin: "10002")
@@ -607,14 +811,18 @@ defmodule TeslaMateWeb.SettingsLiveTest do
 
     test "informs if an update is available", %{conn: conn} do
       with_mocks [github_mock()] do
-        _pid = start_supervised!({Updater, version: "1.0.0", check_after: 0})
+        pid = start_supervised!({Updater, version: "1.0.0", check_after: 0})
 
-        Process.sleep(1000)
+        # start_supervised! returns once init/1 has; the check then runs in
+        # handle_continue, and the Updater handles no message before it is
+        # done. So this reply means the check has finished. The page asks
+        # with a timeout of only 50 ms and shows no update otherwise.
+        :sys.get_state(pid)
 
         assert {:ok, _view, html} = live(conn, "/settings")
         html = Floki.parse_document!(html)
 
-        assert "#{TeslaMate.Version.version()} (Update available: 1.1.3)" ==
+        assert "#{TeslaMate.Version.describe()} (Update available: 1.1.3)" ==
                  html
                  |> Floki.find(".about tr:first-child td")
                  |> Floki.text()

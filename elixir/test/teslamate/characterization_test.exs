@@ -102,7 +102,7 @@ defmodule TeslaMate.CharacterizationTest do
         %{"stream" => "1704067210000,0,621.4,60,10,120,52.5,13.4,0,,180,200,300"}
       ])
 
-    assert_raise RuntimeError, ~r/cannot end in a stream, call or clock event/, fn ->
+    assert_raise RuntimeError, ~r/cannot end in a stream, call, clock or repair event/, fn ->
       Characterization.record_pair(tmp_pair(tmp, "stream_terminal", scenario))
     end
   end
@@ -183,9 +183,56 @@ defmodule TeslaMate.CharacterizationTest do
         %{"call" => "suspend_logging"}
       ])
 
-    assert_raise RuntimeError, ~r/cannot end in a stream, call or clock event/, fn ->
+    assert_raise RuntimeError, ~r/cannot end in a stream, call, clock or repair event/, fn ->
       Characterization.record_pair(tmp_pair(tmp, "call_terminal", scenario))
     end
+  end
+
+  @tag :tmp_dir
+  test "a scenario ending in a repair event raises", %{tmp_dir: tmp} do
+    scenario =
+      base_scenario("repair terminal probe", [
+        park_event(1_704_067_200_000),
+        %{"repair" => "elevation"}
+      ])
+
+    assert_raise RuntimeError, ~r/cannot end in a stream, call, clock or repair event/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "repair_terminal", scenario))
+    end
+  end
+
+  @tag :tmp_dir
+  test "an unsupported repair raises", %{tmp_dir: tmp} do
+    scenario =
+      base_scenario("repair whitelist probe", [
+        %{"repair" => "charges"},
+        park_event(1_704_067_200_000)
+      ])
+
+    assert_raise ArgumentError, ~r/unsupported repair "charges"/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "repair_whitelist", scenario))
+    end
+  end
+
+  @tag :tmp_dir
+  test "a close_drive repair without an open drive raises", %{tmp_dir: tmp} do
+    scenario =
+      base_scenario("close_drive without an open drive probe", [
+        park_event(1_704_067_200_000),
+        %{"repair" => "close_drive"},
+        park_event(1_704_067_210_000)
+      ])
+
+    # The repair runs in the API mock's proxy task, whose crash ends the
+    # replay; the named error is in the log.
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert_raise ExUnit.AssertionError, fn ->
+          Characterization.record_pair(tmp_pair(tmp, "close_drive_without_drive", scenario))
+        end
+      end)
+
+    assert log =~ "a close_drive repair needs exactly one open drive, found 0"
   end
 
   @tag :tmp_dir
@@ -262,7 +309,7 @@ defmodule TeslaMate.CharacterizationTest do
         %{"clock" => 1_704_067_500_000}
       ])
 
-    assert_raise RuntimeError, ~r/cannot end in a stream, call or clock event/, fn ->
+    assert_raise RuntimeError, ~r/cannot end in a stream, call, clock or repair event/, fn ->
       Characterization.record_pair(tmp_pair(tmp, "clock_terminal", scenario))
     end
   end
@@ -411,6 +458,32 @@ defmodule TeslaMate.CharacterizationTest do
   end
 
   @tag :tmp_dir
+  test "an import seed state the changeset rejects raises", %{tmp_dir: tmp} do
+    scenario =
+      import_seed_scenario("import seed rejected probe", "1YYSA1YYYFF08YYYY", %{
+        "state" => "parked",
+        "start_date" => "2018-01-02T00:00:00Z"
+      })
+
+    assert_raise ArgumentError, ~r/seed.states row rejected/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "import_seed_rejected", scenario))
+    end
+  end
+
+  @tag :tmp_dir
+  test "an import seed whose car the import does not take raises", %{tmp_dir: tmp} do
+    scenario =
+      import_seed_scenario("import seed other car probe", "5YJ3E1EA1KF000001", %{
+        "state" => "online",
+        "start_date" => "2018-01-02T00:00:00Z"
+      })
+
+    assert_raise ArgumentError, ~r/not the seeded car/, fn ->
+      Characterization.record_pair(tmp_pair(tmp, "import_seed_other_car", scenario))
+    end
+  end
+
+  @tag :tmp_dir
   test "a golden without the interactions section diverges from a replay that records one",
        %{tmp_dir: tmp} do
     t0 = 1_704_067_200_000
@@ -509,6 +582,21 @@ defmodule TeslaMate.CharacterizationTest do
         "suspend_min" => 100_000
       },
       "events" => events
+    }
+  end
+
+  # The files of 23_asleep_with_unreadable_date hold the car
+  # 1YYSA1YYYFF08YYYY (vid 1111111111, an eid LineParser draws from
+  # 1..65536); the seeded car takes a vid and an eid outside them, so only
+  # the vin decides whether the import takes it.
+  defp import_seed_scenario(description, vin, state) do
+    %{
+      "description" => description,
+      "csv_import" => %{"directory" => "23_asleep_with_unreadable_date", "timezone" => "Etc/UTC"},
+      "seed" => %{
+        "car" => %{"eid" => 100_000, "vid" => 100_000, "vin" => vin},
+        "states" => [state]
+      }
     }
   end
 

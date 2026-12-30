@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "10_unstorable_session",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of a drive that lasts a month, longer than the database can store as its duration: the drive is removed with its positions, the row that ends it is rejected as a session that could not be stored, the next drive is logged, and the import completes."
+}

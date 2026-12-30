@@ -122,6 +122,10 @@ defmodule TeslaMateWeb.ImportLive.Index do
     gettext("row belongs to a different vehicle")
   end
 
+  defp rejection_reason(%RejectedRow{reason: :unstorable_session}) do
+    gettext("drive or charging session could not be stored and was removed")
+  end
+
   defp rejection_reason(%RejectedRow{}) do
     gettext("row could not be parsed")
   end
@@ -132,6 +136,12 @@ defmodule TeslaMateWeb.ImportLive.Index do
 
   defp import_error(:vehicle_changed) do
     gettext("The import files contain data for more than one vehicle.")
+  end
+
+  defp import_error(:sessions_left_open) do
+    gettext(
+      "Some drives or charges of the import could not be closed, so the import is not complete. Restart TeslaMate to try again. If you discard the interrupted import instead, they stay open."
+    )
   end
 
   defp import_error(message), do: inspect(message, pretty: true)

@@ -1,0 +1,178 @@
+{
+  "database": {
+    "addresses": [],
+    "car_settings": [],
+    "cars": [],
+    "charges": [],
+    "charging_processes": [],
+    "drives": [],
+    "geofences": [],
+    "import_file_checkpoints": [],
+    "import_rejections": [
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_1",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 2,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_2",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 3,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_3",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 4,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_4",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 5,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_5",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 6,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_6",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 7,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      },
+      {
+        "fields": ["vehicle_config.wheel_type"],
+        "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+        "file_name": "012018.csv",
+        "id": "import_rejection_7",
+        "inserted_at": "<volatile>",
+        "reason": "invalid_fields",
+        "row": 8,
+        "run_id": "import_run_1",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "import_runs": [
+      {
+        "car_id": null,
+        "date_limit": null,
+        "date_limit_captured": false,
+        "id": "import_run_1",
+        "inserted_at": "<volatile>",
+        "source_key": "$source_key",
+        "status": "running",
+        "timezone": "Etc/UTC",
+        "updated_at": "<volatile>"
+      }
+    ],
+    "positions": [],
+    "states": [],
+    "updates": []
+  },
+  "import": {
+    "crash": null,
+    "run": "ok",
+    "status": {
+      "date_limit_row": null,
+      "files": [
+        {
+          "complete": false,
+          "date": [2018, 1],
+          "file": "012018.csv"
+        }
+      ],
+      "message": "vehicle_data_incomplete",
+      "rejected_rows": 7,
+      "rejection_example_limit": 100,
+      "rejection_examples": [
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 2
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 3
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 4
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 5
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 6
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 7
+        },
+        {
+          "fields": ["vehicle_config.wheel_type"],
+          "file": "012018.csv",
+          "file_fingerprint": "cb9c688a57db56f5738d6d3f74aaeebfa9449fba3cc29268ec884cd7b461a5ed",
+          "reason": "invalid_fields",
+          "row": 8
+        }
+      ],
+      "rejection_examples_truncated": false,
+      "resume_timezone": "Etc/UTC",
+      "state": "error"
+    }
+  }
+}

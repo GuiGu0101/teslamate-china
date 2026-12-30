@@ -6,7 +6,7 @@ defmodule TeslaMate.Import do
   alias TeslaMate.Settings.CarSettings
   alias TeslaMate.Vehicles.Vehicle
   alias TeslaMate.{Vehicles, Repair, Log}
-  alias TeslaMate.Log.{Car, State}
+  alias TeslaMate.Log.{Car, ChargingProcess, Drive, State}
 
   alias __MODULE__.{
     Status,
@@ -34,6 +34,9 @@ defmodule TeslaMate.Import do
     date_limit_captured: false,
     car: nil,
     pids: %{},
+    # The source row of the last storage failure: a second one at the same row
+    # aborts the import instead of restarting the vehicle process again.
+    storage_failure_row: nil,
     deps: %{}
   )
 
@@ -48,6 +51,7 @@ defmodule TeslaMate.Import do
       rejection_examples: [],
       rejection_examples_truncated: false,
       rejection_example_limit: RejectionReport.max_examples(),
+      date_limit_row: nil,
       resume_timezone: nil
     )
 
@@ -74,6 +78,7 @@ defmodule TeslaMate.Import do
         rejected_rows: report.count,
         rejection_examples: report.examples,
         rejection_examples_truncated: RejectionReport.truncated?(report),
+        date_limit_row: report.date_limit_row,
         resume_timezone: run_timezone
       }
 
@@ -245,20 +250,25 @@ defmodule TeslaMate.Import do
 
   ## Info
 
+  def handle_event(:info, {:rejected_row, %RejectedRow{} = rejected_row}, _state, data) do
+    {:keep_state, record_rejection(data, rejected_row)}
+  end
+
+  # The FakeApi stopped at the first row at or after date_limit, before the
+  # data TeslaMate already has: that row and every row after it are left out.
+  # It is stored as a rejection, once per run, but reported apart from the
+  # rejected rows as the report's date_limit_row.
   def handle_event(
         :info,
-        {:rejected_row, %RejectedRow{} = rejected_row},
+        {:date_limit_reached, {path, row_number, fingerprint}},
         _state,
         %Data{run_id: run_id, rejection_report: report} = data
       ) do
-    case Checkpoint.record_rejection(run_id, rejected_row) do
-      :inserted ->
-        {:keep_state,
-         %Data{data | rejection_report: RejectionReport.record(report, rejected_row)}}
+    rejected_row = RejectedRow.new(path, row_number, :date_limit_reached, [], fingerprint)
+    _ = Checkpoint.record_rejection(run_id, rejected_row)
 
-      :existing ->
-        :keep_state_and_data
-    end
+    {:keep_state,
+     %Data{data | rejection_report: RejectionReport.put_date_limit_row(report, rejected_row)}}
   end
 
   def handle_event(
@@ -275,17 +285,13 @@ defmodule TeslaMate.Import do
   end
 
   def handle_event(:info, :done, :running, %Data{car: car, pids: %{api: api, veh: veh}} = data) do
-    Logger.info("Import complete!")
+    vehicle = stop_vehicle(veh)
+    row = last_served_row(api)
+    :ok = GenServer.stop(api, :normal)
 
-    true = Process.exit(veh, :kill)
-    true = Process.exit(api, :normal)
-
-    :ok = Log.complete_current_state(car)
-    :ok = Log.create_current_state(car)
-    :ok = Repair.trigger_run()
-    :ok = Checkpoint.complete_run(data.run_id)
-
-    {:next_state, :complete, data, {:next_event, :internal, :broadcast}}
+    data
+    |> close_open_sessions(vehicle, car, row)
+    |> complete_run(car)
   end
 
   def handle_event(
@@ -294,19 +300,10 @@ defmodule TeslaMate.Import do
         :running,
         %Data{pids: %{api: api, veh: veh}} = data
       ) do
-    ref = Process.monitor(veh)
-    true = Process.exit(veh, :kill)
-
-    receive do
-      {:DOWN, ^ref, :process, ^veh, _reason} ->
-        :ok
-    after
-      @process_stop_timeout ->
-        Process.demonitor(ref, [:flush])
-        Logger.warning("Timed out waiting for the import vehicle process to stop")
-    end
-
+    vehicle = stop_vehicle(veh)
+    row = last_served_row(api)
     :ok = GenServer.stop(api, :normal)
+    data = close_open_sessions(data, vehicle, data.car, row)
 
     {:next_state, {:error, reason}, %Data{data | pids: %{}}, {:next_event, :internal, :broadcast}}
   end
@@ -314,11 +311,30 @@ defmodule TeslaMate.Import do
   def handle_event(:info, {:EXIT, _from, :normal}, _state, _data), do: :keep_state_and_data
   def handle_event(:info, {:EXIT, _from, :killed}, _state, _data), do: :keep_state_and_data
 
-  def handle_event(:info, {:EXIT, from, reason}, _state, data) do
-    Logger.warning("Import failed: #{inspect(reason, pretty: true)}")
+  # A value the database cannot store, such as the duration of a drive that
+  # stayed open for months, crashed the vehicle process. RowValidator rejects
+  # row values beyond their column, so the value derives from the session the
+  # import wrote: that session is removed and the row it was processing is
+  # skipped instead of aborting the import. Without such a session to remove,
+  # the failure has another cause and the import aborts.
+  def handle_event(
+        :info,
+        {:EXIT, veh, {%DBConnection.EncodeError{}, _stacktrace} = reason},
+        :running,
+        %Data{pids: %{veh: veh, api: api}, car: car, date_limit: date_limit} = data
+      ) do
+    with {_path, _row_number, _fingerprint} = row when row != data.storage_failure_row <-
+           FakeApi.last_served_row(api),
+         {:ok, [_ | _] = removed} <- Log.delete_open_sessions_before(car, date_limit) do
+      skip_unstorable_session(data, row, reason, removed)
+    else
+      _never_served_failed_again_or_no_session ->
+        abort_import(data, veh, reason)
+    end
+  end
 
-    {:next_state, {:error, reason}, stop_import_processes(data, from),
-     {:next_event, :internal, :broadcast}}
+  def handle_event(:info, {:EXIT, from, reason}, _state, data) do
+    abort_import(data, from, reason)
   end
 
   ## Private
@@ -357,7 +373,9 @@ defmodule TeslaMate.Import do
   defp restore_active_run(%Data{source_key: source_key} = data) do
     case Checkpoint.get_active_run(source_key) do
       %Run{} = run ->
-        apply_run(data, run)
+        data
+        |> apply_run(run)
+        |> close_interrupted_sessions()
 
       nil ->
         data
@@ -377,7 +395,8 @@ defmodule TeslaMate.Import do
         date_limit: nil,
         date_limit_captured: false,
         car: nil,
-        pids: %{}
+        pids: %{},
+        storage_failure_row: nil
     }
   end
 
@@ -388,15 +407,259 @@ defmodule TeslaMate.Import do
      [{:reply, from, :ok}, {:next_event, :internal, :broadcast}]}
   end
 
+  defp abort_import(%Data{} = data, exited_pid, reason) do
+    Logger.warning("Import failed: #{inspect(reason, pretty: true)}")
+
+    {:next_state, {:error, reason}, stop_import_processes(data, exited_pid),
+     {:next_event, :internal, :broadcast}}
+  end
+
+  # Reports the row whose session was removed and continues with the next row
+  # in a new vehicle process. Only sessions dated before date_limit were
+  # removed: the import wrote them, while an open session TeslaMate logged
+  # itself lies after it.
+  defp skip_unstorable_session(
+         %Data{car: car} = data,
+         {path, row_number, fingerprint} = row,
+         {%DBConnection.EncodeError{} = error, _stacktrace},
+         removed
+       ) do
+    Logger.warning(
+      "Skipped row #{row_number} of #{Path.basename(path)}: " <>
+        "#{Exception.message(error)} Removed #{describe_removed_sessions(removed)}."
+    )
+
+    rejected_row = RejectedRow.new(path, row_number, :unstorable_session, [], fingerprint)
+    {:ok, veh} = start_vehicle(car)
+
+    data = record_rejection(data, rejected_row)
+
+    {:keep_state, %Data{data | pids: %{data.pids | veh: veh}, storage_failure_row: row},
+     {:next_event, :internal, :broadcast}}
+  end
+
+  defp describe_removed_sessions(removed) do
+    Enum.map_join(removed, ", ", fn
+      {:drive, id, positions} ->
+        "the open drive #{id} with #{positions} position(s)"
+
+      {:charging_process, id, charges} ->
+        "the open charging process #{id} with #{charges} charge(s)"
+    end)
+  end
+
+  defp record_rejection(
+         %Data{run_id: run_id, rejection_report: report} = data,
+         %RejectedRow{} = rejected_row
+       ) do
+    case Checkpoint.record_rejection(run_id, rejected_row) do
+      :inserted -> %Data{data | rejection_report: RejectionReport.record(report, rejected_row)}
+      :existing -> data
+    end
+  end
+
+  # The vehicle process stops before the processes it depends on: one that
+  # waits on the FakeApi would otherwise exit with a call error first, which
+  # would abort the import again with that reason.
   defp stop_import_processes(%Data{pids: pids} = data, exited_pid) do
+    vehicle =
+      case Map.get(pids, :veh) do
+        nil -> :not_started
+        ^exited_pid -> :down
+        veh -> stop_vehicle(veh)
+      end
+
+    row =
+      case Map.get(pids, :api) do
+        nil -> nil
+        ^exited_pid -> nil
+        api -> last_served_row(api)
+      end
+
     pids
+    |> Map.delete(:veh)
     |> Map.values()
     |> Enum.reject(&(&1 == exited_pid))
     |> Enum.filter(&Process.alive?/1)
     |> Enum.each(&Process.exit(&1, :kill))
 
+    data = close_open_sessions(data, vehicle, data.car, row)
+
     %Data{data | pids: %{}}
   end
+
+  # Kills the vehicle process and waits until it is down, so that no write of
+  # it lands after the sessions it left open are closed. Without a process,
+  # none runs.
+  defp stop_vehicle(nil), do: :down
+
+  defp stop_vehicle(veh) when is_pid(veh) do
+    ref = Process.monitor(veh)
+    true = Process.exit(veh, :kill)
+
+    receive do
+      {:DOWN, ^ref, :process, ^veh, _reason} ->
+        :down
+    after
+      @process_stop_timeout ->
+        Process.demonitor(ref, [:flush])
+
+        Logger.warning(
+          "Timed out waiting for the import vehicle process to stop; " <>
+            "the sessions it left open stay open"
+        )
+
+        :timeout
+    end
+  end
+
+  # The source row of the vehicle event the FakeApi served last, read once
+  # the vehicle process is down, so that no row follows it; nil if it served
+  # none or is down itself.
+  defp last_served_row(api) do
+    FakeApi.last_served_row(api)
+  catch
+    :exit, _reason -> nil
+  end
+
+  # An import that went down with its run, as the Import process or TeslaMate
+  # crashed or stopped, left the sessions of its vehicle process open. They
+  # are closed when the run is restored, whether it is resumed or discarded
+  # then. No vehicle process ran before the run captured its date_limit.
+  # Without a FakeApi there is no source row to report a removal under, so a
+  # session the database cannot store closed stays open (see
+  # close_open_session/2).
+  defp close_interrupted_sessions(%Data{run_car_id: car_id, date_limit_captured: true} = data)
+       when is_integer(car_id) do
+    car = Log.get_car!(car_id)
+    vehicle = car |> vehicle_name() |> Process.whereis() |> stop_vehicle()
+
+    close_open_sessions(data, vehicle, car, nil)
+  end
+
+  defp close_interrupted_sessions(%Data{} = data), do: data
+
+  # Closes the drives and completes the charging processes the vehicle
+  # process left open once it is down, as it would have done itself: a
+  # session takes the dates of its first and last position or charge. Only
+  # sessions dated before date_limit are closed: the import wrote them, while
+  # an open session TeslaMate logged itself lies after it. Every session
+  # removed is reported under row, the source row the FakeApi served last.
+  # Repair looks up the addresses of the closed sessions now instead of on
+  # its next scheduled run.
+  defp close_open_sessions(%Data{date_limit: date_limit} = data, :down, %Car{} = car, row) do
+    outcomes =
+      car
+      |> Log.list_open_sessions_before(date_limit)
+      |> Enum.map(&close_open_session(&1, row))
+
+    if :closed in outcomes, do: :ok = Repair.trigger_run()
+
+    report_removed_sessions(data, row, for({:removed, removed} <- outcomes, do: removed))
+  end
+
+  defp close_open_sessions(%Data{} = data, _not_down, _car, _row), do: data
+
+  # Several sessions removed under one row give one rejection, as
+  # record_rejection/2 records a row once.
+  defp report_removed_sessions(%Data{} = data, _row, []), do: data
+
+  defp report_removed_sessions(%Data{} = data, {path, row_number, fingerprint}, _removed) do
+    record_rejection(
+      data,
+      RejectedRow.new(path, row_number, :unstorable_session, [], fingerprint)
+    )
+  end
+
+  # A run completes only when no session of the import is left open. Else it
+  # stays active and the import fails as an abort does, so that the next
+  # restore of the run tries to close them again; completing the current
+  # state belongs to the completion and waits for it, too.
+  defp complete_run(%Data{} = data, %Car{} = car) do
+    if sessions_left_open?(data, car) do
+      Logger.warning("Import not completed: sessions of the import could not be closed")
+
+      {:next_state, {:error, :sessions_left_open}, %Data{data | pids: %{}},
+       {:next_event, :internal, :broadcast}}
+    else
+      Logger.info("Import complete!")
+
+      :ok = Log.complete_current_state(car)
+      :ok = Log.create_current_state(car)
+      :ok = Repair.trigger_run()
+      :ok = Checkpoint.complete_run(data.run_id)
+
+      {:next_state, :complete, data, {:next_event, :internal, :broadcast}}
+    end
+  end
+
+  defp sessions_left_open?(%Data{date_limit_captured: false}, _car), do: false
+
+  defp sessions_left_open?(%Data{date_limit: date_limit}, %Car{} = car),
+    do: Log.list_open_sessions_before(car, date_limit) != []
+
+  # A session the database cannot store closed, such as one open for months
+  # whose duration exceeds its column, is removed, as when the vehicle
+  # process fails to close it during the import, and reported under the
+  # source row the FakeApi served last. Without such a row it stays open, as
+  # does a session the database rejects otherwise: closing never crashes the
+  # Import process, whose restore of an interrupted run would crash again on
+  # every start, and complete_run/2 keeps the run active while a session is
+  # left open, so that the next restore tries again.
+  defp close_open_session(session, row) do
+    case close_session(session) do
+      {:ok, _session} -> :closed
+      {:error, reason} -> keep_open_session(session, reason)
+    end
+  rescue
+    error in DBConnection.EncodeError ->
+      remove_unstorable_session(session, error, row)
+
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
+      keep_open_session(session, error)
+  end
+
+  defp remove_unstorable_session(session, %DBConnection.EncodeError{} = error, nil) do
+    keep_open_session(session, error)
+  end
+
+  # Nothing else writes the import's sessions once its vehicle process is
+  # down, so a session that is no longer open was closed before the failure:
+  # Log.complete_charging_process/1 stores the charging process before it
+  # recalculates the car's efficiency.
+  defp remove_unstorable_session(session, %DBConnection.EncodeError{} = error, _row) do
+    case Log.delete_open_session(session) do
+      {:ok, {_kind, _id, _rows} = removed} ->
+        Logger.warning(
+          "Removed #{describe_removed_sessions([removed])}: #{Exception.message(error)}"
+        )
+
+        {:removed, removed}
+
+      {:ok, nil} ->
+        :closed
+
+      {:error, reason} ->
+        keep_open_session(session, reason)
+    end
+  rescue
+    error in [Postgrex.Error, DBConnection.ConnectionError] ->
+      keep_open_session(session, error)
+  end
+
+  defp close_session(%Drive{} = drive), do: Log.close_drive(drive)
+  defp close_session(%ChargingProcess{} = cproc), do: Log.complete_charging_process(cproc)
+
+  defp keep_open_session(session, reason) do
+    Logger.error(
+      "Could not close the open #{describe_session(session)}: #{inspect(reason, pretty: true)}"
+    )
+
+    :kept
+  end
+
+  defp describe_session(%Drive{id: id}), do: "drive #{id}"
+  defp describe_session(%ChargingProcess{id: id}), do: "charging process #{id}"
 
   defp restore_last_completed_report(%Data{source_key: source_key} = data) do
     case Checkpoint.get_last_completed_run(source_key) do
@@ -468,18 +731,21 @@ defmodule TeslaMate.Import do
      %Data{data | date_limit: date_limit, date_limit_captured: true, run_car_id: car.id}}
   end
 
-  defp complete_resumed_run(%Data{run_id: run_id, run_car_id: car_id} = data) do
-    Logger.info("Import complete after restoring file checkpoints")
+  # All files were imported before the run was resumed. Restore tried to
+  # close the sessions the import left open already; this tries again before
+  # the run completes.
+  defp complete_resumed_run(%Data{run_car_id: car_id} = data) when is_integer(car_id) do
+    Logger.info("Completing the import after restoring file checkpoints")
 
-    data =
-      with car_id when is_integer(car_id) <- car_id do
-        car = car_id |> Log.get_car!() |> import_car()
-        :ok = Log.complete_current_state(car)
-        :ok = Log.create_current_state(car)
-        %Data{data | car: car}
-      else
-        _ -> data
-      end
+    car = car_id |> Log.get_car!() |> import_car()
+
+    %Data{data | car: car}
+    |> close_interrupted_sessions()
+    |> complete_run(car)
+  end
+
+  defp complete_resumed_run(%Data{run_id: run_id} = data) do
+    Logger.info("Import complete after restoring file checkpoints")
 
     :ok = Repair.trigger_run()
     :ok = Checkpoint.complete_run(run_id)
@@ -502,27 +768,31 @@ defmodule TeslaMate.Import do
 
     {date_limit, data} = original_date_limit(data, car)
 
-    api_name = :"api_#{car.name}"
-
     {:ok, api} =
       FakeApi.start_link(
-        name: api_name,
+        name: api_name(car),
         event_streams: streams,
         date_limit: date_limit,
         pid: self()
       )
 
-    {:ok, veh} =
-      Vehicle.start_link(
-        name: :"import_#{car.name}",
-        car: car,
-        import?: true,
-        deps_api: {FakeApi, api_name}
-      )
+    {:ok, veh} = start_vehicle(car)
 
     {:keep_state, %Data{data | car: car, pids: %{veh: veh, api: api}},
      {:next_event, :internal, :broadcast}}
   end
+
+  defp start_vehicle(%Car{} = car) do
+    Vehicle.start_link(
+      name: vehicle_name(car),
+      car: car,
+      import?: true,
+      deps_api: {FakeApi, api_name(car)}
+    )
+  end
+
+  defp vehicle_name(%Car{name: name}), do: :"import_#{name}"
+  defp api_name(%Car{name: name}), do: :"api_#{name}"
 
   defp parse_fname(name) do
     case name do
@@ -580,13 +850,7 @@ defmodule TeslaMate.Import do
                     {:ok, row_number, row} ->
                       case RowValidator.parse(row, tz) do
                         {:ok, vehicle} ->
-                          classify_vehicle(
-                            vehicle,
-                            car,
-                            path,
-                            row_number,
-                            fingerprint
-                          )
+                          classify_vehicle(vehicle, car, {path, row_number, fingerprint})
 
                         {:error, reason, fields} ->
                           {:reject,
@@ -604,10 +868,10 @@ defmodule TeslaMate.Import do
                   {:reject, %RejectedRow{}} ->
                     true
 
-                  {:vehicle, %Veh{state: "unknown"}} ->
+                  {:vehicle, %Veh{state: "unknown"}, _row} ->
                     false
 
-                  {:vehicle, %Veh{drive_state: %Drive{timestamp: nil}}} ->
+                  {:vehicle, %Veh{drive_state: %Drive{timestamp: nil}}, _row} ->
                     false
 
                   {:vehicle_changed, %Veh{} = v} ->
@@ -618,10 +882,10 @@ defmodule TeslaMate.Import do
 
                     throw(:vehicle_changed)
 
-                  {:vehicle, %Veh{state: "online", drive_state: %Drive{} = d}} ->
+                  {:vehicle, %Veh{state: "online", drive_state: %Drive{} = d}, _row} ->
                     d.latitude != nil and d.longitude != nil
 
-                  {:vehicle, %Veh{}} ->
+                  {:vehicle, %Veh{}, _row} ->
                     true
                 end)
 
@@ -636,21 +900,20 @@ defmodule TeslaMate.Import do
     end
   end
 
-  defp classify_vehicle(vehicle, nil, _path, _row_number, _fingerprint),
-    do: {:vehicle, vehicle}
+  # Each vehicle event carries its source row {path, row_number, fingerprint},
+  # so that a row the vehicle process fails to store can be reported.
+  defp classify_vehicle(vehicle, nil, row), do: {:vehicle, vehicle, row}
 
   defp classify_vehicle(
          %TeslaApi.Vehicle{vin: vin, vehicle_id: vehicle_id} = vehicle,
          %Car{} = car,
-         path,
-         row_number,
-         fingerprint
+         {path, row_number, fingerprint} = row
        ) do
     # Some TeslaFi variants omit VINs and use a configured vehicle ID fallback. A differing
     # VIN and vehicle ID together establish a change; a lone VIN conflict is quarantined.
     cond do
       vin == nil or vin == car.vin ->
-        {:vehicle, vehicle}
+        {:vehicle, vehicle, row}
 
       vehicle_id != nil and vehicle_id != car.vid ->
         {:vehicle_changed, vehicle}
@@ -674,11 +937,11 @@ defmodule TeslaMate.Import do
 
     stream
     |> Enum.reduce_while(report, fn
-      {:vehicle, %Veh{} = vehicle}, _report
+      {:vehicle, %Veh{} = vehicle, _row}, _report
       when vehicle.vin != nil and vehicle.vehicle_id != nil and vehicle.id != nil ->
         {:halt, {:vehicle, vehicle}}
 
-      {:vehicle, %Veh{}}, report ->
+      {:vehicle, %Veh{}, _row}, report ->
         {:cont, report}
 
       {:reject, %RejectedRow{} = rejected_row}, report ->

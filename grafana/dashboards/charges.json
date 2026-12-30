@@ -93,7 +93,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "补能:"
+                "value": "Total Energy added:"
               }
             ]
           }
@@ -124,7 +124,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -191,7 +191,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "耗能:"
+                "value": "Total Energy used:"
               }
             ]
           }
@@ -222,7 +222,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -290,7 +290,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "费用:"
+                "value": "Total Charging Cost:"
               }
             ]
           }
@@ -321,7 +321,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -389,7 +389,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "平均用时:"
+                "value": "Ø Duration:"
               }
             ]
           }
@@ -420,7 +420,7 @@
         "textMode": "auto",
         "wideLayout": true
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -449,7 +449,7 @@
     {
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "PC98BA2F4D77E1A42"
+        "uid": "TeslaMate"
       },
       "description": "按地理围栏、位置、类型、成本和时长浏览您的费用，以便准确了解新增千瓦时总数及其各自的成本",
       "fieldConfig": {
@@ -494,7 +494,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "时间"
+                "value": "Date"
               },
               {
                 "id": "links",
@@ -524,7 +524,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "充电电量"
+                "value": "Energy added"
               },
               {
                 "id": "decimals",
@@ -592,7 +592,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "充电时长"
+                "value": "Duration"
               },
               {
                 "id": "unit",
@@ -616,7 +616,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "气温"
+                "value": "Temp"
               },
               {
                 "id": "unit",
@@ -666,7 +666,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "费用"
+                "value": "Cost"
               },
               {
                 "id": "decimals",
@@ -724,25 +724,15 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "地点"
+                "value": "Location"
               },
               {
                 "id": "links",
                 "value": [
                   {
-                    "targetBlank": false,
-                    "title": "创建或修改收藏点",
+                    "targetBlank": true,
+                    "title": "Create or edit geo-fence",
                     "url": "${base_url:raw}/geo-fences/${__data.fields.path}"
-                  },
-                  {
-                    "targetBlank": false,
-                    "title": "修改地址信息",
-                    "url": "${base_url:raw}/address/${__data.fields.address_id}/edit"
-                  },
-                  {
-                    "targetBlank": false,
-                    "title": "切换地址",
-                    "url": "${base_url:raw}/address/${__data.fields.path}&from=charge&link_id=${__data.fields.id}"
                   }
                 ]
               },
@@ -808,7 +798,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "平均功率"
+                "value": "Ø Power"
               },
               {
                 "id": "unit",
@@ -858,7 +848,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "充电速率"
+                "value": "Ø Charge rate"
               },
               {
                 "id": "unit",
@@ -968,7 +958,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "消耗电量"
+                "value": "Energy used"
               },
               {
                 "id": "decimals",
@@ -988,7 +978,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "充电效率"
+                "value": "Efficiency"
               },
               {
                 "id": "unit",
@@ -1053,7 +1043,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "单价"
+                "value": "Cost / kWh"
               },
               {
                 "id": "decimals",
@@ -1077,7 +1067,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "类型"
+                "value": "Type"
               },
               {
                 "id": "custom.cellOptions",
@@ -1125,7 +1115,7 @@
               },
               {
                 "id": "displayName",
-                "value": "里程表"
+                "value": "Odometer"
               },
               {
                 "id": "custom.minWidth",
@@ -1160,18 +1150,6 @@
                 "value": 0
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "address_id"
-            },
-            "properties": [
-              {
-                "id": "custom.hideFrom.viz",
-                "value": true
-              }
-            ]
           }
         ]
       },
@@ -1185,9 +1163,11 @@
       "options": {
         "cellHeight": "sm",
         "showHeader": true,
-        "sortBy": []
+        "showRowNumbers": false,
+        "sortBy": [],
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1218,7 +1198,7 @@
           }
         }
       ],
-      "title": "充电类型: $charge_type",
+      "title": "Charger type: $charge_type",
       "type": "table"
     },
     {
@@ -1251,7 +1231,7 @@
         "content": "From here you can check if you have \nincomplete data of **Charges** (charges without ending date)\nIf so, you may follow the official \nguide by <a href='https://docs.teslamate.org/docs/maintenance/manually_fixing_data' target='_blank'>Manually fixing data</a>",
         "mode": "markdown"
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "type": "text"
     },
     {
@@ -1298,9 +1278,11 @@
       "options": {
         "cellHeight": "sm",
         "enablePagination": true,
-        "showHeader": true
+        "showHeader": true,
+        "showRowNumbers": false,
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -1310,7 +1292,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT\n  cp.id AS \"Charging Process ID\",\n  cp.start_date,\n  cp.end_date,\n  cp.charge_energy_added,\n  cp.charge_energy_used,\n  (\n    SELECT c.battery_level\n    FROM charges c\n    WHERE c.charging_process_id = cp.id\n    ORDER BY c.date ASC\n    LIMIT 1\n  ) AS start_battery_level,\n  cp.end_battery_level,\n  cp.duration_min\nFROM charging_processes cp\nWHERE cp.car_id = $car_id AND cp.end_date IS NULL\nORDER BY cp.start_date DESC\n",
+          "rawSql": "SELECT\n  cp.id AS \"Charging Process ID\",\n  cp.start_date,\n  cp.end_date,\n  cp.charge_energy_added,\n  cp.charge_energy_used,\n  (\n    -- OFFSET 0 keeps the lookup on the charging_process_id index; without it the planner walks charges in date order from the oldest row\n    SELECT s.battery_level\n    FROM (\n      SELECT c.battery_level, c.date\n      FROM charges c\n      WHERE c.charging_process_id = cp.id\n      OFFSET 0\n    ) s\n    ORDER BY s.date ASC\n    LIMIT 1\n  ) AS start_battery_level,\n  cp.end_battery_level,\n  cp.duration_min\nFROM charging_processes cp\nWHERE cp.car_id = $car_id AND cp.end_date IS NULL\nORDER BY cp.start_date DESC\n",
           "refId": "A",
           "sql": {
             "columns": [
@@ -1454,7 +1436,7 @@
           "value": ""
         },
         "description": "输入地点中包含的文字",
-        "label": "地点",
+        "label": "Location",
         "name": "location",
         "options": [
           {
@@ -1469,7 +1451,7 @@
       {
         "current": {},
         "includeAll": true,
-        "label": "充电类型",
+        "label": "Type",
         "multi": true,
         "name": "charge_type",
         "options": [],
@@ -1482,7 +1464,7 @@
           "text": "",
           "value": ""
         },
-        "label": "费用 >=",
+        "label": "Cost >=",
         "name": "cost",
         "options": [
           {
@@ -1499,7 +1481,7 @@
           "text": "0",
           "value": "0"
         },
-        "label": "用时 (分钟) >=",
+        "label": "Duration (minutes) >=",
         "name": "min_duration_min",
         "options": [
           {
@@ -1520,7 +1502,7 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "充电统计",
-  "uid": "TSmNYvRRk",
+  "weekStart": "",
   "version": 1,
-  "weekStart": ""
+  "uid": "TSmNYvRRk"
 }

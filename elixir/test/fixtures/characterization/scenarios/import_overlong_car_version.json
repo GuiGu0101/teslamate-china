@@ -1,0 +1,7 @@
+{
+  "csv_import": {
+    "directory": "13_overlong_car_version",
+    "timezone": "Etc/UTC"
+  },
+  "description": "Import of rows that report a software version of 260 characters, too long for the database: every row is rejected as invalid fields, no car is created, and the import ends in the error vehicle_data_incomplete."
+}

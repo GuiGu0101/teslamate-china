@@ -86,7 +86,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "行驶时长"
+              "options": "Time driven"
             },
             "properties": [
               {
@@ -106,7 +106,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "周期"
+              "options": "Period"
             },
             "properties": [
               {
@@ -128,7 +128,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "行驶能源效率"
+              "options": "Driving Efficiency"
             },
             "properties": [
               {
@@ -178,7 +178,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "补能"
+              "options": "Energy used"
             },
             "properties": [
               {
@@ -202,17 +202,13 @@
               {
                 "id": "custom.minWidth",
                 "value": 120
-              },
-              {
-                "id": "custom.width",
-                "value": 98
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "平均每次补能"
+              "options": "Ø Energy used / Charge"
             },
             "properties": [
               {
@@ -226,17 +222,13 @@
               {
                 "id": "custom.minWidth",
                 "value": 190
-              },
-              {
-                "id": "custom.width",
-                "value": 109
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "费用"
+              "options": "Costs"
             },
             "properties": [
               {
@@ -246,17 +238,13 @@
               {
                 "id": "custom.minWidth",
                 "value": 75
-              },
-              {
-                "id": "custom.width",
-                "value": 68
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "充电次数"
+              "options": "# of Charges"
             },
             "properties": [
               {
@@ -272,17 +260,13 @@
               {
                 "id": "custom.minWidth",
                 "value": 110
-              },
-              {
-                "id": "custom.width",
-                "value": 83
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "行驶次数"
+              "options": "# of Drives"
             },
             "properties": [
               {
@@ -313,7 +297,7 @@
               },
               {
                 "id": "displayName",
-                "value": "里程"
+                "value": "Distance"
               },
               {
                 "id": "custom.minWidth",
@@ -333,7 +317,7 @@
               },
               {
                 "id": "displayName",
-                "value": "平均气温"
+                "value": "Ø Temp"
               },
               {
                 "id": "thresholds",
@@ -435,7 +419,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø 净能耗"
+                "value": "Ø Consumption (net)"
               },
               {
                 "id": "unit",
@@ -443,7 +427,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 170
               }
             ]
           },
@@ -455,7 +439,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Ø 总能耗"
+                "value": "Ø Consumption (gross)"
               },
               {
                 "id": "unit",
@@ -463,7 +447,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 190
               }
             ]
           },
@@ -540,7 +524,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "电单价"
+              "options": "Ø Cost / kWh"
             },
             "properties": [
               {
@@ -563,14 +547,14 @@
               },
               {
                 "id": "custom.minWidth",
-                "value": 80
+                "value": 115
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "百公里费用"
+              "options": "Ø Cost / 100 km"
             },
             "properties": [
               {
@@ -579,7 +563,7 @@
               },
               {
                 "id": "custom.minWidth",
-                "value": 85
+                "value": 135
               },
               {
                 "id": "mappings",
@@ -600,12 +584,12 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "非行驶能耗占比"
+              "options": "Consumption OH"
             },
             "properties": [
               {
                 "id": "custom.minWidth",
-                "value": 120
+                "value": 140
               },
               {
                 "id": "unit",
@@ -671,13 +655,21 @@
         "y": 1
       },
       "id": 2,
+      "maxPerRow": 2,
       "options": {
         "cellHeight": "sm",
         "frameIndex": 1,
         "showHeader": true,
-        "sortBy": []
+        "showRowNumbers": false,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Starting at"
+          }
+        ],
+        "zebraStriping": false
       },
-      "pluginVersion": "13.2.1",
+      "pluginVersion": "13.4.1",
       "targets": [
         {
           "datasource": {
@@ -687,7 +679,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH data AS (\nSELECT\n  duration_min > 1 AND\n  distance > 1 AND\n  ( \n    start_position.usable_battery_level IS NULL OR\n    (end_position.battery_level - end_position.usable_battery_level) = 0 \n  ) AS is_sufficiently_precise,\n  start_${preferred_range}_range_km - end_${preferred_range}_range_km AS range_diff,\n  CASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', start_date), '$__timezone') END as date,\n  drives.*\nFROM drives\n  LEFT JOIN positions start_position ON start_position_id = start_position.id\n  LEFT JOIN positions end_position ON end_position_id = end_position.id)\nSELECT\n  CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n  CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n  CASE '$period'\n    WHEN 'total' THEN '总计'\n    WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY-MM')\n    WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n    WHEN 'week' THEN to_char(timezone('$__timezone', date), 'YYYY WW周(MM-DD)')\n    ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n  END AS display,\n  date,\n  sum(duration_min)*60 AS sum_duration_h, \n  convert_km(max(end_km)::numeric - min(start_km)::numeric, '$length_unit') AS sum_distance_$length_unit,\n  convert_celsius(avg(outside_temp_avg), '$temp_unit') AS avg_outside_temp_$temp_unit,\n  count(*) AS cnt,\n  case when sum(range_diff) > 0 then sum(distance)/sum(range_diff) else null end AS efficiency\nFROM data WHERE\n  car_id = $car_id AND\n  $__timeFilter(start_date)\nGROUP BY date",
+          "rawSql": "WITH data AS (\nSELECT\n  duration_min > 1 AND\n  distance > 1 AND\n  ( \n    start_position.usable_battery_level IS NULL OR\n    (end_position.battery_level - end_position.usable_battery_level) = 0 \n  ) AS is_sufficiently_precise,\n  start_${preferred_range}_range_km - end_${preferred_range}_range_km AS range_diff,\n  CASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', start_date), '$__timezone') END as date,\n  drives.*\nFROM drives\n  LEFT JOIN positions start_position ON start_position_id = start_position.id\n  LEFT JOIN positions end_position ON end_position_id = end_position.id)\nSELECT\n  CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n  CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n  CASE '$period'\n    WHEN 'total' THEN 'Total'\n    WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY Month')\n    WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n    WHEN 'week' THEN 'week ' || to_char(timezone('$__timezone', date), 'WW') || ' starting ' || to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n    ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n  END AS display,\n  date,\n  sum(duration_min)*60 AS sum_duration_h, \n  convert_km(max(end_km)::numeric - min(start_km)::numeric, '$length_unit') AS sum_distance_$length_unit,\n  convert_celsius(avg(outside_temp_avg), '$temp_unit') AS avg_outside_temp_$temp_unit,\n  count(*) AS cnt,\n  case when sum(range_diff) > 0 then sum(distance)/sum(range_diff) else null end AS efficiency\nFROM data WHERE\n  car_id = $car_id AND\n  $__timeFilter(start_date)\nGROUP BY date",
           "refId": "A",
           "sql": {
             "columns": [
@@ -715,7 +707,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH data AS (\n  SELECT\n    charging_processes.*,\n  \tCASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', start_date), '$__timezone') END as date\n    FROM charging_processes)\nSELECT\n  CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n  CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n  CASE '$period'\n    WHEN 'total' THEN '总计'\n    WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY-MM')\n    WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n    WHEN 'week' THEN to_char(timezone('$__timezone', date), 'YYYY WW周(MM-DD)')\n    ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n  END AS display,\n  date,\n  sum(greatest(charge_energy_added,charge_energy_used)) AS sum_energy_used_kwh,\n  sum(charge_energy_added) as sum_energy_added_kwh,\n  sum(greatest(charge_energy_added,charge_energy_used)) / count(*) AS avg_energy_charged_kwh,\n  sum(cost) AS cost_charges,\n  count(*) AS cnt_charges\nFROM data WHERE\n  car_id = $car_id AND\n  $__timeFilter(start_date) AND\n  (charge_energy_added IS NULL OR charge_energy_added > 0)\nGROUP BY date",
+          "rawSql": "WITH data AS (\n  SELECT\n    charging_processes.*,\n  \tCASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', start_date), '$__timezone') END as date\n    FROM charging_processes)\nSELECT\n  CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n  CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n  CASE '$period'\n    WHEN 'total' THEN 'Total'\n    WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY Month')\n    WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n    WHEN 'week' THEN 'week ' || to_char(timezone('$__timezone', date), 'WW') || ' starting ' || to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n    ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n  END AS display,\n  date,\n  sum(greatest(charge_energy_added,charge_energy_used)) AS sum_energy_used_kwh,\n  sum(charge_energy_added) as sum_energy_added_kwh,\n  sum(greatest(charge_energy_added,charge_energy_used)) / count(*) AS avg_energy_charged_kwh,\n  sum(cost) AS cost_charges,\n  count(*) AS cnt_charges\nFROM data WHERE\n  car_id = $car_id AND\n  $__timeFilter(start_date) AND\n  (charge_energy_added IS NULL OR charge_energy_added > 0)\nGROUP BY date",
           "refId": "B",
           "sql": {
             "columns": [
@@ -743,7 +735,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH data AS (\n  SELECT\n    drives.*,\n    CASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', start_date), '$__timezone') END as date\n  FROM drives)\nSELECT\n  CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n  CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n  CASE '$period'\n    WHEN 'total' THEN '总计'\n    WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY-MM')\n    WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n    WHEN 'week' THEN to_char(timezone('$__timezone', date), 'YYYY WW周(MM-DD)')\n    ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n  END AS display,\n  date,\n  sum((start_${preferred_range}_range_km - end_${preferred_range}_range_km) * car.efficiency * 1000) / \n  convert_km(sum(distance)::numeric, '$length_unit') as consumption_net_$length_unit\nFROM data\nJOIN cars car ON car.id = car_id\nWHERE\n  car_id = $car_id AND\n  $__timeFilter(start_date)\nGROUP BY date",
+          "rawSql": "WITH data AS (\n  SELECT\n    drives.*,\n    CASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', start_date), '$__timezone') END as date\n  FROM drives)\nSELECT\n  CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n  CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n  CASE '$period'\n    WHEN 'total' THEN 'Total'\n    WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY Month')\n    WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n    WHEN 'week' THEN 'week ' || to_char(timezone('$__timezone', date), 'WW') || ' starting ' || to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n    ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n  END AS display,\n  date,\n  sum((start_${preferred_range}_range_km - end_${preferred_range}_range_km) * car.efficiency * 1000) / \n  convert_km(sum(distance)::numeric, '$length_unit') as consumption_net_$length_unit\nFROM data\nJOIN cars car ON car.id = car_id\nWHERE\n  car_id = $car_id AND\n  $__timeFilter(start_date)\nGROUP BY date",
           "refId": "C",
           "sql": {
             "columns": [
@@ -771,7 +763,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "-- Query shared between Charging Stats, Efficiency, Statistics & Trip Dashboards (with minor changes) - ensure to modify in all places when necessary\n\nwith drives_start_event as (\n\n    select\n        'drive_start' as event, start_date as date, start_${preferred_range}_range_km as range, start_km as odometer, car_id, distance is null as is_incomplete\n    from drives\n    where car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\ndrives_end_event as (\n\n    select\n        'drive_end' as event, case when end_date is null then start_date + interval '1 second' else end_date end as date, end_${preferred_range}_range_km as range, end_km as odometer, car_id, distance is null as is_incomplete\n    from drives\n    where car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\ncharging_processes_start_event as (\n\n    select\n        'charging_process_start' as event, start_date as date, start_${preferred_range}_range_km as range, p.odometer, cp.car_id, end_date is null as is_incomplete\n    from charging_processes cp\n        inner join positions p on cp.position_id = p.id\n    where cp.car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\ncharging_processes_end_event as (\n\n    select\n        'charging_process_end' as event, case when end_date is null then start_date + interval '1 second' else end_date end as date, end_${preferred_range}_range_km as range, p.odometer, cp.car_id, end_date is null as is_incomplete\n    from charging_processes cp\n        inner join positions p on cp.position_id = p.id\n    where cp.car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\npositions as (\n\n    select\n        case\n            when drive_id is not null and lead(drive_id) over w is not null then 'drive_start'\n            else 'something'\n        end as event,\n        date, ${preferred_range}_battery_range_km as range, p.odometer, p.car_id, false as is_incomplete\n    from positions p\n    where ideal_battery_range_km is not null and car_id = $car_id and 1 = $high_precision\n    and (drive_id in (select id from drives where $__timeFilter(start_date)) or drive_id is null and $__timeFilter(date))\n    window w as (order by date)\n\n),\n\ncombined as (\n\n    select * from drives_start_event\n    union all\n    select * from drives_end_event\n    union all\n    select * from charging_processes_start_event\n    union all\n    select * from charging_processes_end_event\n    union all\n    select * from positions\n\n),\n\nfinal as (\n\n    select\n        car_id,\n        CASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', date), '$__timezone') END as date,\n        case when is_incomplete then 0 else lead(odometer) over w - odometer end as distance,\n        case when is_incomplete then 0 else case when event != 'drive_start' then greatest(range - lead(range) over w, 0) else range - lead(range) over w end end as range_loss,\n        sum(case when is_incomplete then 1 else 0 end) over w > 0 as is_incomplete\n    from combined\n    window w as (order by date asc)\n\n)\n\nselect\n    CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n    CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n    CASE '$period'\n        WHEN 'total' THEN 'Total'\n        WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY Month')\n        WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n        WHEN 'week' THEN 'week ' || to_char(timezone('$__timezone', date), 'WW') || ' starting ' || to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n        ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n    END AS display,\n    date,\n    (sum(range_loss) * c.efficiency * 1000) / nullif(convert_km(sum(distance)::numeric, '$length_unit'), 0) as consumption_gross_$length_unit,\n    is_incomplete\nfrom final\n    inner join cars c on car_id = c.id\ngroup by 1, 2, 3, 4, c.efficiency, is_incomplete",
+          "rawSql": "-- Query shared between Charging Stats, Efficiency, Statistics & Trip Dashboards (with minor changes) - ensure to modify in all places when necessary\n\nwith drives_start_event as (\n\n    select\n        'drive_start' as event, start_date as date, start_${preferred_range}_range_km as range, start_km as odometer, car_id, distance is null as is_incomplete\n    from drives\n    where car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\ndrives_end_event as (\n\n    select\n        'drive_end' as event, case when end_date is null then start_date + interval '1 second' else end_date end as date, end_${preferred_range}_range_km as range, end_km as odometer, car_id, distance is null as is_incomplete\n    from drives\n    where car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\ncharging_processes_start_event as (\n\n    select\n        'charging_process_start' as event, start_date as date, start_${preferred_range}_range_km as range, p.odometer, cp.car_id, end_date is null as is_incomplete\n    from charging_processes cp\n        inner join positions p on cp.position_id = p.id\n    where cp.car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\ncharging_processes_end_event as (\n\n    select\n        'charging_process_end' as event, case when end_date is null then start_date + interval '1 second' else end_date end as date, end_${preferred_range}_range_km as range, p.odometer, cp.car_id, end_date is null as is_incomplete\n    from charging_processes cp\n        inner join positions p on cp.position_id = p.id\n    where cp.car_id = $car_id and $__timeFilter(start_date) and 0 = $high_precision\n\n),\n\npositions as (\n\n    select\n        case\n            when drive_id is not null and lead(drive_id) over w = drive_id then 'drive_start'\n            else 'something'\n        end as event,\n        date, ${preferred_range}_battery_range_km as range, p.odometer, p.car_id, false as is_incomplete\n    from positions p\n    where ideal_battery_range_km is not null and car_id = $car_id and 1 = $high_precision\n    and (drive_id in (select id from drives where $__timeFilter(start_date)) or drive_id is null and $__timeFilter(date))\n    window w as (order by date)\n\n),\n\ncombined as (\n\n    select * from drives_start_event\n    union all\n    select * from drives_end_event\n    union all\n    select * from charging_processes_start_event\n    union all\n    select * from charging_processes_end_event\n    union all\n    select * from positions\n\n),\n\nfinal as (\n\n    select\n        car_id,\n        CASE WHEN '$period' = 'total' THEN TIMESTAMPTZ 'epoch' ELSE date_trunc('$period', timezone('UTC', date), '$__timezone') END as date,\n        case when is_incomplete then 0 else lead(odometer) over w - odometer end as distance,\n        case when is_incomplete then 0 else case when event != 'drive_start' then greatest(range - lead(range) over w, 0) else range - lead(range) over w end end as range_loss,\n        sum(case when is_incomplete then 1 else 0 end) over w > 0 as is_incomplete\n    from combined\n    window w as (order by date asc)\n\n)\n\nselect\n    CASE WHEN '$period' = 'total' THEN $__from ELSE EXTRACT(EPOCH FROM date)*1000 END AS date_from,\n    CASE WHEN '$period' = 'total' THEN $__to ELSE EXTRACT(EPOCH FROM timezone('$__timezone', timezone('$__timezone', date) + ('1 ' || '$period')::interval))*1000 END AS date_to,\n    CASE '$period'\n        WHEN 'total' THEN 'Total'\n        WHEN 'month' THEN to_char(timezone('$__timezone', date), 'YYYY Month')\n        WHEN 'year' THEN to_char(timezone('$__timezone', date), 'YYYY')\n        WHEN 'week' THEN 'week ' || to_char(timezone('$__timezone', date), 'WW') || ' starting ' || to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n        ELSE to_char(timezone('$__timezone', date), 'YYYY-MM-DD')\n    END AS display,\n    date,\n    (sum(range_loss) * c.efficiency * 1000) / nullif(convert_km(sum(distance)::numeric, '$length_unit'), 0) as consumption_gross_$length_unit,\n    is_incomplete\nfrom final\n    inner join cars c on car_id = c.id\ngroup by 1, 2, 3, 4, c.efficiency, is_incomplete",
           "refId": "D",
           "sql": {
             "columns": [
@@ -1095,31 +1087,31 @@
               "sum_energy_used_kwh": 7
             },
             "renameByName": {
-              "avg_cost_km": "百公里费用",
-              "avg_cost_kwh": "电单价",
+              "avg_cost_km": "Ø Cost / 100 km",
+              "avg_cost_kwh": "Ø Cost / kWh",
               "avg_cost_mi": "Ø Cost / 100 mi",
-              "avg_energy_charged_kwh": "平均每次补能",
+              "avg_energy_charged_kwh": "Ø Energy used / Charge",
               "avg_outside_temp_c": "",
               "avg_outside_temp_f": "",
-              "cnt": "行驶次数",
-              "cnt_charges": "充电次数",
+              "cnt": "# of Drives",
+              "cnt_charges": "# of Charges",
               "consumption_gross_km": "",
               "consumption_gross_mi": "",
               "consumption_net_km": "",
               "consumption_net_mi": "",
-              "cost_charges": "费用",
+              "cost_charges": "Costs",
               "date": "",
               "date_from": "",
               "date_to": "",
-              "display": "周期",
-              "efficiency": "行驶能源效率",
-              "is_incomplete": "数据完整",
-              "overhead_pct_km": "非行驶能耗占比",
-              "overhead_pct_mi": "非行驶能耗",
+              "display": "Period",
+              "efficiency": "Driving Efficiency",
+              "is_incomplete": "Data Complete",
+              "overhead_pct_km": "Consumption OH",
+              "overhead_pct_mi": "Consumption OH",
               "sum_distance_km": "",
               "sum_distance_mi": "",
-              "sum_duration_h": "行驶时长",
-              "sum_energy_used_kwh": "补能"
+              "sum_duration_h": "Time driven",
+              "sum_energy_used_kwh": "Energy used"
             }
           }
         }
@@ -1198,7 +1190,7 @@
         "label": "Period",
         "name": "period",
         "options": [],
-        "query": "日 : day, 周 : week, 月 : month, 年 : year, 总计 : total",
+        "query": "day,week,month,year,total",
         "type": "custom",
         "valuesFormat": "csv"
       },
@@ -1241,9 +1233,9 @@
           "text": "0",
           "value": "0"
         },
-        "description": "启用后，“平均消耗（总计）”将通过位置而不是充电和行驶来计算。\n\n虽然更准确（特别是在较短的时间内），但在较差的硬件上这会很慢！",
+        "description": "When enabled \"Ø Consumption (gross)\" will be calculated via Positions instead of Charging Processes and Drives.\n\nWhile being more accurate (especially for shorter periods) this will be slow on slow hardware!",
         "includeAll": false,
-        "label": "高精度",
+        "label": "High Precision",
         "name": "high_precision",
         "options": [],
         "query": "no : 0, yes : 1",
@@ -1259,8 +1251,7 @@
   "timepicker": {},
   "timezone": "browser",
   "title": "统计",
-  "uid": "1EZnXszMk",
-  "version": 1,
   "weekStart": "",
-  "id": 1
+  "version": 1,
+  "uid": "1EZnXszMk"
 }
